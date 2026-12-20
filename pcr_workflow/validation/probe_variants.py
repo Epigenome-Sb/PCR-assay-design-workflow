@@ -15,7 +15,6 @@ import csv
 import re
 from pathlib import Path
 
-from . import run_management as _run_management
 from .fasta import read_fasta
 
 
@@ -365,37 +364,8 @@ def summarize_probe_variants(
             )
             writer.writerow([hit_id, *categories, best_category])
 
-    # Show one result per variant in verbose terminal output.
-    if _run_management.VERBOSE and len(stats_rows) > 1:
-        print("\nConcrete probe variant statistics — unique PCR-positive HitIDs")
-        print(
-            f"{'Variant':<25} {'Sequence':<{probe_length + 2}} "
-            f"{'Exact':>6} {'1MM':>6} {'2MM':>6} "
-            f"{'>=3':>6} {'Partial':>8} {'No hit':>7} {'Full-site':>10}"
-        )
-        print(
-            "-" * (
-                25 + probe_length + 2
-                + 6 + 6 + 6 + 6 + 8 + 7 + 6 + 8
-            )
-        )
-        for row in stats_rows:
-            print(
-                f"{str(row['QueryVariant']):<25} "
-                f"{str(row['ConcreteSequence']):<{probe_length + 2}} "
-                f"{int(row['Exact0Mismatch']):6d} "
-                f"{int(row['OneMismatch']):6d} "
-                f"{int(row['TwoMismatches']):6d} "
-                f"{int(row['GE3Mismatches']):6d} "
-                f"{int(row['PartialOnly']):8d} "
-                f"{int(row['NoHit']):7d} "
-                f"{int(row['FullLengthSite']):6d}"
-            )
-
-        print(
-            "\nNote: each row represents one concrete IUPAC probe variant. "
-            "Coverage denominators are unique PCR-positive HitIDs."
-        )
+    # All terminal presentation is handled by the caller-controlled display
+    # function below, avoiding a duplicate variant table in verbose mode.
 
     return {
         "stats_rows": stats_rows,
@@ -418,7 +388,7 @@ def print_probe_variant_amplicon_table(
     stats_file: Path,
     retained_amplicons: int,
 ) -> None:
-    """Display concrete probe versions and matches for PCR amplicons.
+    """Display existing variant statistics at both amplicon and HitID levels.
 
     The original column names are preserved for compatibility. The value
     TargetAmplicons represents products selected by the upstream PCR filter,
@@ -431,54 +401,55 @@ def print_probe_variant_amplicon_table(
     with stats_file.open("r", encoding="utf-8", newline="") as handle:
         rows = list(csv.DictReader(handle, delimiter="\t"))
 
+    if not rows:
+        print(f"\nProbe variant statistics contain no rows for {scheme}.")
+        return
+    if any(int(row["TargetAmplicons"]) != retained_amplicons for row in rows):
+        raise ValueError(f"Probe variant table amplicon denominator differs for {scheme}.")
+    denominators = {int(row["PCRPositiveHitIDs"]) for row in rows}
+    if len(denominators) != 1 or not 0 <= next(iter(denominators)) <= retained_amplicons:
+        raise ValueError(f"Inconsistent PCR-positive HitID denominator for {scheme}.")
+    positive_hitids = next(iter(denominators))
+    labels = [short_probe_variant_label(str(row["QueryVariant"])) for row in rows]
+    if len(set(labels)) != len(labels):
+        labels = [str(row["QueryVariant"]) for row in rows]
+    width = max(5, max(map(len, labels)))
+
     print(f"\nProbe variants — {scheme}")
     print("=" * (18 + len(scheme)))
     print(f"Original IUPAC probe      : {probe}")
     print(f"Retained PCR amplicons    : {retained_amplicons}")
+    print(f"Unique PCR-positive HitIDs: {positive_hitids}")
     print(f"Concrete probe variants   : {len(rows)}")
 
     print("\nConcrete sequences")
     print("------------------")
-    print(f"{'Var':<5} Sequence")
-    print("-" * max(38, len(probe) + 8))
-    for row in rows:
-        label = short_probe_variant_label(str(row["QueryVariant"]))
-        print(f"{label:<5} {row['ConcreteSequence']}")
+    print(f"{'Var':<{width}} Sequence")
+    print("-" * max(38, len(probe) + width + 3))
+    for label, row in zip(labels, rows):
+        print(f"{label:<{width}} {row['ConcreteSequence']}")
 
-    print("\nMatches among retained PCR amplicons")
-    print("------------------------------------")
-    print(
-        f"{'Var':<5} {'Exact':>6} {'1MM':>5} {'<=1':>5} "
-        f"{'2MM':>5} {'<=2':>5} {'>=3':>5} {'Part':>5} "
-        f"{'NoHit':>6} {'Full-site':>9}"
-    )
-    print("-" * 64)
+    if len(rows) == 1:
+        print("One concrete variant: its counts are already shown in the overall probe table.")
+        return
 
-    for row in rows:
-        label = short_probe_variant_label(str(row["QueryVariant"]))
-        exact = int(row["AmpliconExact0Mismatch"])
-        mm1 = int(row["AmpliconOneMismatch"])
-        mm2 = int(row["AmpliconTwoMismatches"])
-        mm3 = int(row["AmpliconGE3Mismatches"])
-        partial = int(row["AmpliconPartialOnly"])
-        no_hit = int(row["AmpliconNoHit"])
-        full = int(row["AmpliconFullLengthSite"])
+    fields = ("Exact0Mismatch", "OneMismatch", "TwoMismatches", "GE3Mismatches",
+              "PartialOnly", "NoHit", "FullLengthSite")
+    for title, prefix, denominator in (
+        ("Retained PCR amplicons", "Amplicon", retained_amplicons),
+        ("Unique PCR-positive HitIDs", "", positive_hitids),
+    ):
+        print(f"\n{title} — denominator: {denominator}")
+        print(f"{'Var':<{width}} {'Exact':>6} {'1MM':>5} {'2MM':>5} "
+              f"{'>=3':>5} {'Part':>5} {'NoHit':>6} {'Full-site':>9}")
+        print("-" * (width + 48))
+        for label, row in zip(labels, rows):
+            exact, mm1, mm2, mm3, partial, no_hit, full = (
+                int(row[prefix + field]) for field in fields
+            )
+            print(f"{label:<{width}} {exact:>6} {mm1:>5} {mm2:>5} {mm3:>5} "
+                  f"{partial:>5} {no_hit:>6} {full:>9}")
 
-        print(
-            f"{label:<5} {exact:>6} {mm1:>5} {exact + mm1:>5} "
-            f"{mm2:>5} {exact + mm1 + mm2:>5} {mm3:>5} "
-            f"{partial:>5} {no_hit:>6} {full:>9}"
-        )
-
-    print(
-        f"\nDenominator for every row above: {retained_amplicons} retained "
-        "PCR amplicons."
-    )
-    print(
-        "Exact/1MM/2MM are mutually exclusive categories; "
-        "<=1 and <=2 are cumulative counts."
-    )
-    print(
-        "Coverage across the complete validation database is calculated "
-        "separately from unique HitIDs to avoid double-counting genomes."
-    )
+    print("\nExclusive categories are shown once; Full-site is their full-length subtotal.")
+    print("Rows are not additive across variants. One HitID may be represented by several variants.")
+    print("Cumulative percentages and the complete variant matrix remain in the saved TSV files.")

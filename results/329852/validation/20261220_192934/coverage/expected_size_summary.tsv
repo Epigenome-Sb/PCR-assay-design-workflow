@@ -1,0 +1,4 @@
+scheme	design_amplicon_length_bp	design_pool	design_reference_start_1based	design_reference_end_1based	potential_products	role_target_products	role_target_unique_hitids	min_role_target_size_bp	max_role_target_size_bp	exact_design_size_products	min_absolute_size_delta_bp	details_tsv	automatic_size_margin_min_bp	automatic_size_margin_max_bp	role_target_products_within_automatic_margin	role_target_unique_hitids_within_automatic_margin
+varVAMP_0	1276	1	23	1298	23	23	23	1246	1248	0	28	results/329852/validation/20261220_192934/coverage/varVAMP_0/expected_size_products.tsv				
+varVAMP_1	1180	2	1230	2409	66	66	65	1154	1835	0	26	results/329852/validation/20261220_192934/coverage/varVAMP_1/expected_size_products.tsv				
+varVAMP_2	1282	1	2242	3523	78	78	78	1251	1251	0	31	results/329852/validation/20261220_192934/coverage/varVAMP_2/expected_size_products.tsv				

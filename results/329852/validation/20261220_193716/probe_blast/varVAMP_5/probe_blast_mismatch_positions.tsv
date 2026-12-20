@@ -1,0 +1,5 @@
+AmpID	HitID	BlastCategory	QueryVariant	ProbePosition	ProbeBase	TargetBase	SubjectCoordinate	SubjectStrand
+80	AF195778.1	1_MISMATCH	varVAMP_5_PROBE_variant_3	10	T	C	42	+
+77	EF107159.1	2_MISMATCHES	varVAMP_5_PROBE_variant_1	10	T	C	42	+
+77	EF107159.1	2_MISMATCHES	varVAMP_5_PROBE_variant_1	25	A	G	57	+
+1	MT830620.1	1_MISMATCH	varVAMP_5_PROBE_variant_1	10	T	C	42	+

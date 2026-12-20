@@ -1,0 +1,23 @@
+VarVAMP ASSAY-DESIGN WORKFLOW SUMMARY
+=======================================================
+Project: 329852
+Run ID: 20261220_192648
+Workflow stage: design
+Design FASTA: data/design/329852.fasta
+Initial sequences: 11
+Sequences entering final MAFFT: 11
+Orientation: keep
+Topology: linear
+Redundancy: seqkit
+Final MAFFT strategy: auto
+Threads: 10
+Trimming: none
+Downstream alignment: results/329852/design/20261220_192648/alignment/mafft/329852_mafft_aligned.fasta
+
+VarVAMP:
+Executed: yes
+Mode: single
+Result directory: results/329852/design/20261220_192648/varvamp
+
+Work directory: work/329852/design/20261220_192648
+Results directory: results/329852/design/20261220_192648

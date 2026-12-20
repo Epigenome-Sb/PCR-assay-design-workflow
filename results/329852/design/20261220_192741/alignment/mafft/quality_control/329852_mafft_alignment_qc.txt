@@ -1,0 +1,19 @@
+ALIGNMENT QUALITY SUMMARY
+=======================================================
+Dataset label: mafft
+Number of sequences: 11
+Alignment length: 4220
+Mean gap content: 15.5967 %
+Columns with >20% gaps: 663
+Columns with >50% gaps: 651
+Fully occupied columns: 2861
+Mean sequence occupancy: 84.4033 %
+Lowest sequence occupancy: 83.5308 %
+Sequences with <90% occupancy: 11
+Sequences with <80% occupancy: 0
+
+Heuristic assessment: HIGHLY GAPPY
+Trimming should be considered, but first inspect whether the gaps represent partial/problematic sequences or genuine biological indels.
+
+This assessment is advisory; inspect biological indels, partial sequences,
+and terminal gaps before deciding whether to trim the alignment.

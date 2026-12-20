@@ -1,0 +1,8 @@
+varVAMP_0	varVAMP_1	varVAMP_2	Profile	PositiveAssays	GenomeCount	Percentage
+V	V	V	VVV	3	18	12.0000
+V	V	X	VVX	2	2	1.3333
+V	X	V	VXV	2	3	2.0000
+X	V	V	XVV	2	39	26.0000
+X	V	X	XVX	1	6	4.0000
+X	X	V	XXV	1	18	12.0000
+X	X	X	XXX	0	64	42.6667

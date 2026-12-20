@@ -1,0 +1,3 @@
+mode	scheme	left_sequence	probe_sequence	right_sequence	left_length	probe_length	right_length
+single	varVAMP_0	ACTTCCTGTCGAGCTAATGCC		GAAAGGCACCTTTTCCCACAC	21		21
+single	varVAMP_1	TTCCTYGCGATCTTTCTCTCG		GGTGCAATCTCMMTGGGACATA	21		22

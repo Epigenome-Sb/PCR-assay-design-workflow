@@ -1,0 +1,283 @@
+{
+  "schema_version": 2,
+  "created_utc": "2026-12-20T19:41:01.280729+00:00",
+  "workflow_stage": "validation",
+  "path_base": "repository_root",
+  "path_policy": "repository-relative when inside the project; absolute only for external paths",
+  "project_name": "329852",
+  "run_id": "20261220_193716",
+  "parent_design": {
+    "manifest": "results/329852/design/20261220_192741/assay_design_manifest.json",
+    "run_id": "20261220_192741",
+    "mode": "qpcr",
+    "varvamp_result_dir": "results/329852/design/20261220_192741/varvamp",
+    "design_input_fasta": "data/design/329852.fasta",
+    "design_input_sha256": "4d3fb11bd2ef69e0897d5a63a74768ab8e28d7b3a327a09ecafd0b8be1be6a92"
+  },
+  "input_role": "validation_database",
+  "validation_database": {
+    "source_fasta": "data/validation/329852.fasta",
+    "source_sha256": "efdd4d82226d41e070e2553150d6eb3a7ce1aef62e7e82f73a5b55737201a323",
+    "raw_statistics": {
+      "sequences": 150,
+      "min_length": 3048,
+      "max_length": 3605,
+      "mean_length": 3440.2466666666664,
+      "median_length": 3464.0,
+      "ambiguous": 110760
+    },
+    "length_filter": "keep all sequences",
+    "retained_fasta": "data/validation/329852.fasta",
+    "retained_sha256": "efdd4d82226d41e070e2553150d6eb3a7ce1aef62e7e82f73a5b55737201a323",
+    "retained_statistics": {
+      "sequences": 150,
+      "min_length": 3048,
+      "max_length": 3605,
+      "mean_length": 3440.2466666666664,
+      "median_length": 3464.0,
+      "ambiguous": 110760
+    },
+    "mfeprimer_formatted_fasta": "work/329852/validation/20261220_193716/database/mfeprimer/329852_fixed.fasta",
+    "mfeprimer_formatted_sha256": "5b71cb356b879c74a72e1cdbcb01789e5867c63955930d47f8cc432f69682735",
+    "index": {
+      "status": "CREATED",
+      "layout": "legacy index (.primerqc + .primerqc.fai)",
+      "files": [
+        "work/329852/validation/20261220_193716/database/mfeprimer/329852_fixed.fasta.primerqc",
+        "work/329852/validation/20261220_193716/database/mfeprimer/329852_fixed.fasta.primerqc.fai"
+      ]
+    },
+    "retained_fasta_permanent": "results/329852/validation/20261220_193716/database/retained/329852.fasta",
+    "retained_fasta_permanent_sha256": "efdd4d82226d41e070e2553150d6eb3a7ce1aef62e7e82f73a5b55737201a323",
+    "retained_fasta_permanent_is_copy": true
+  },
+  "workdir": "work/329852/validation/20261220_193716",
+  "results_dir": "results/329852/validation/20261220_193716",
+  "result_directories": {
+    "inputs": "results/329852/validation/20261220_193716/inputs",
+    "database": "results/329852/validation/20261220_193716/database",
+    "mfeprimer": "results/329852/validation/20261220_193716/mfeprimer",
+    "probe_blast": "results/329852/validation/20261220_193716/probe_blast",
+    "coverage": "results/329852/validation/20261220_193716/coverage",
+    "summary": null
+  },
+  "stage_directories": {
+    "inputs": "results/329852/validation/20261220_193716/inputs",
+    "inputs.assay_sequences": "results/329852/validation/20261220_193716/inputs/assay_sequences",
+    "database": "results/329852/validation/20261220_193716/database",
+    "database.retained": "results/329852/validation/20261220_193716/database/retained",
+    "mfeprimer": "results/329852/validation/20261220_193716/mfeprimer",
+    "mfeprimer.quality_control": "results/329852/validation/20261220_193716/mfeprimer/quality_control",
+    "probe_blast": "results/329852/validation/20261220_193716/probe_blast",
+    "coverage": "results/329852/validation/20261220_193716/coverage",
+    "mfeprimer.varVAMP_0": "results/329852/validation/20261220_193716/mfeprimer/varVAMP_0",
+    "probe_blast.varVAMP_0": "results/329852/validation/20261220_193716/probe_blast/varVAMP_0",
+    "coverage.varVAMP_0": "results/329852/validation/20261220_193716/coverage/varVAMP_0",
+    "mfeprimer.varVAMP_1": "results/329852/validation/20261220_193716/mfeprimer/varVAMP_1",
+    "probe_blast.varVAMP_1": "results/329852/validation/20261220_193716/probe_blast/varVAMP_1",
+    "coverage.varVAMP_1": "results/329852/validation/20261220_193716/coverage/varVAMP_1",
+    "mfeprimer.varVAMP_2": "results/329852/validation/20261220_193716/mfeprimer/varVAMP_2",
+    "probe_blast.varVAMP_2": "results/329852/validation/20261220_193716/probe_blast/varVAMP_2",
+    "coverage.varVAMP_2": "results/329852/validation/20261220_193716/coverage/varVAMP_2",
+    "mfeprimer.varVAMP_3": "results/329852/validation/20261220_193716/mfeprimer/varVAMP_3",
+    "probe_blast.varVAMP_3": "results/329852/validation/20261220_193716/probe_blast/varVAMP_3",
+    "coverage.varVAMP_3": "results/329852/validation/20261220_193716/coverage/varVAMP_3",
+    "mfeprimer.varVAMP_4": "results/329852/validation/20261220_193716/mfeprimer/varVAMP_4",
+    "probe_blast.varVAMP_4": "results/329852/validation/20261220_193716/probe_blast/varVAMP_4",
+    "coverage.varVAMP_4": "results/329852/validation/20261220_193716/coverage/varVAMP_4",
+    "mfeprimer.varVAMP_5": "results/329852/validation/20261220_193716/mfeprimer/varVAMP_5",
+    "probe_blast.varVAMP_5": "results/329852/validation/20261220_193716/probe_blast/varVAMP_5",
+    "coverage.varVAMP_5": "results/329852/validation/20261220_193716/coverage/varVAMP_5"
+  },
+  "selected_assays": [
+    "varVAMP_0",
+    "varVAMP_1",
+    "varVAMP_2",
+    "varVAMP_3",
+    "varVAMP_4",
+    "varVAMP_5"
+  ],
+  "threads": {
+    "supported_tools": 10,
+    "blastn": 10,
+    "seqkit_formatting": 4,
+    "mfeprimer_full_qc": "no user CPU flag in MFEprimer 3.1 full-QC command"
+  },
+  "mfeprimer_parameters": {
+    "mode": "varvamp_tm_size_per_assay",
+    "min_size": 0,
+    "max_size": 2000,
+    "tm_cutoff": 47.6,
+    "tm_margin": 10.0,
+    "size_margin_percent": 20.0,
+    "tm_cutoff_by_scheme": {
+      "varVAMP_0": 47.6,
+      "varVAMP_1": 49.6,
+      "varVAMP_2": 49.8,
+      "varVAMP_3": 49.0,
+      "varVAMP_4": 48.3,
+      "varVAMP_5": 49.3
+    },
+    "tm_reference_by_scheme": {
+      "varVAMP_0": {
+        "LEFT": 61.7,
+        "RIGHT": 57.6
+      },
+      "varVAMP_1": {
+        "LEFT": 59.6,
+        "RIGHT": 59.9
+      },
+      "varVAMP_2": {
+        "LEFT": 60.6,
+        "RIGHT": 59.8
+      },
+      "varVAMP_3": {
+        "LEFT": 59.0,
+        "RIGHT": 60.3
+      },
+      "varVAMP_4": {
+        "LEFT": 59.6,
+        "RIGHT": 58.3
+      },
+      "varVAMP_5": {
+        "LEFT": 61.6,
+        "RIGHT": 59.3
+      }
+    },
+    "expected_size_by_scheme": {
+      "varVAMP_0": 74,
+      "varVAMP_1": 174,
+      "varVAMP_2": 107,
+      "varVAMP_3": 78,
+      "varVAMP_4": 156,
+      "varVAMP_5": 148
+    },
+    "size_reference_by_scheme": {
+      "varVAMP_0": "qpcr_design.tsv",
+      "varVAMP_1": "qpcr_design.tsv",
+      "varVAMP_2": "qpcr_design.tsv",
+      "varVAMP_3": "qpcr_design.tsv",
+      "varVAMP_4": "qpcr_design.tsv",
+      "varVAMP_5": "qpcr_design.tsv"
+    },
+    "min_size_by_scheme": {
+      "varVAMP_0": 0,
+      "varVAMP_1": 0,
+      "varVAMP_2": 0,
+      "varVAMP_3": 0,
+      "varVAMP_4": 0,
+      "varVAMP_5": 0
+    },
+    "max_size_by_scheme": {
+      "varVAMP_0": 2000,
+      "varVAMP_1": 2000,
+      "varVAMP_2": 2000,
+      "varVAMP_3": 2000,
+      "varVAMP_4": 2000,
+      "varVAMP_5": 2000
+    },
+    "size_tolerance_by_scheme": {
+      "varVAMP_0": {
+        "min": 60,
+        "max": 88
+      },
+      "varVAMP_1": {
+        "min": 140,
+        "max": 208
+      },
+      "varVAMP_2": {
+        "min": 86,
+        "max": 128
+      },
+      "varVAMP_3": {
+        "min": 63,
+        "max": 93
+      },
+      "varVAMP_4": {
+        "min": 125,
+        "max": 187
+      },
+      "varVAMP_5": {
+        "min": 119,
+        "max": 177
+      }
+    }
+  },
+  "coverage_denominator_sequences": 150,
+  "product_filter": {
+    "target_only": true,
+    "description": "TARGET only (SELF_PRIMING excluded)",
+    "min_target_size": null,
+    "max_target_size": null
+  },
+  "probe_validation": {
+    "applicable": true,
+    "executed": true
+  },
+  "summary_files": {
+    "coverage_results": "results/329852/validation/20261220_193716/coverage/coverage_results.tsv",
+    "mfeprimer_runs": "results/329852/validation/20261220_193716/mfeprimer/mfeprimer_runs.tsv",
+    "secondary_structure_summary": "results/329852/validation/20261220_193716/mfeprimer/quality_control/secondary_structure_summary.tsv",
+    "secondary_structure_details": "results/329852/validation/20261220_193716/mfeprimer/quality_control/secondary_structure_details.tsv",
+    "expected_size_results": "results/329852/validation/20261220_193716/coverage/expected_size_summary.tsv",
+    "mfeprimer_tm_parameters": "results/329852/validation/20261220_193716/mfeprimer/mfeprimer_tm_parameters.tsv"
+  },
+  "tool_versions": {
+    "seqkit": "unknown flag: --version",
+    "mfeprimer": "unknown flag: --version",
+    "blastn": "USAGE"
+  },
+  "workflow_log": "results/329852/validation/20261220_193716/validation.log",
+  "assay_sequences_dir": "results/329852/validation/20261220_193716/inputs/assay_sequences",
+  "varvamp_assay_metadata": {
+    "varVAMP_0": {
+      "forward_mean_tm": 61.7,
+      "reverse_mean_tm": 57.6,
+      "amplicon_length": 74,
+      "amplicon_size_source": "qpcr_design.tsv",
+      "pool": "",
+      "tm_source": "qpcr_primers.tsv:mean_temp"
+    },
+    "varVAMP_1": {
+      "forward_mean_tm": 59.6,
+      "reverse_mean_tm": 59.9,
+      "amplicon_length": 174,
+      "amplicon_size_source": "qpcr_design.tsv",
+      "pool": "",
+      "tm_source": "qpcr_primers.tsv:mean_temp"
+    },
+    "varVAMP_2": {
+      "forward_mean_tm": 60.6,
+      "reverse_mean_tm": 59.8,
+      "amplicon_length": 107,
+      "amplicon_size_source": "qpcr_design.tsv",
+      "pool": "",
+      "tm_source": "qpcr_primers.tsv:mean_temp"
+    },
+    "varVAMP_3": {
+      "forward_mean_tm": 59.0,
+      "reverse_mean_tm": 60.3,
+      "amplicon_length": 78,
+      "amplicon_size_source": "qpcr_design.tsv",
+      "pool": "",
+      "tm_source": "qpcr_primers.tsv:mean_temp"
+    },
+    "varVAMP_4": {
+      "forward_mean_tm": 59.6,
+      "reverse_mean_tm": 58.3,
+      "amplicon_length": 156,
+      "amplicon_size_source": "qpcr_design.tsv",
+      "pool": "",
+      "tm_source": "qpcr_primers.tsv:mean_temp"
+    },
+    "varVAMP_5": {
+      "forward_mean_tm": 61.6,
+      "reverse_mean_tm": 59.3,
+      "amplicon_length": 148,
+      "amplicon_size_source": "qpcr_design.tsv",
+      "pool": "",
+      "tm_source": "qpcr_primers.tsv:mean_temp"
+    }
+  },
+  "assay_tm_metadata_tsv": "results/329852/validation/20261220_193716/inputs/assay_sequences/assay_tm_metadata.tsv"
+}

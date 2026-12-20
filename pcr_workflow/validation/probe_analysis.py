@@ -41,6 +41,43 @@ _SUMMARY_COLUMNS = [
 ]
 
 
+def _probe_count_table(
+    amplicon_counts: dict[str, int], hitid_counts: dict[str, int],
+    total_amplicons: int, positive_hitids: int, database_count: int,
+    full_length_amplicons: int, full_length_hitids: int,
+) -> list[str]:
+    """Present existing category counts with distinct, explicit denominators."""
+    def pct(n: int, d: int) -> str:
+        return f"{100 * n / d:.2f}%" if d else "N/A"
+
+    lines = [
+        f"Validation database: {database_count} | PCR-positive HitIDs: {positive_hitids} "
+        f"| Retained amplicons: {total_amplicons}",
+        f"Records outside retained PCR products: {database_count - positive_hitids} (probe not assessed)",
+        f"{'Probe result':<22} {'Amplicons':>9} {'% Amp':>9} {'HitIDs':>8} {'% PCR+':>9} {'% DB':>9}",
+        "-" * 71,
+    ]
+    def row(label: str, a: int, h: int) -> str:
+        return (f"{label:<22} {a:>9} {pct(a, total_amplicons):>9} {h:>8} "
+                f"{pct(h, positive_hitids):>9} {pct(h, database_count):>9}")
+
+    for key, label in (
+        ("0_MISMATCH", "Exact (0 mismatch)"), ("1_MISMATCH", "1 mismatch"),
+        ("2_MISMATCHES", "2 mismatches"), ("GE3_MISMATCHES", ">=3 mismatches"),
+        ("PARTIAL_ONLY", "Partial/gapped only"), ("NO_HIT", "No BLAST hit"),
+    ):
+        lines.append(row(label, amplicon_counts[key], hitid_counts[key]))
+    lines.extend([
+        "-" * 71,
+        row("Full-length ungapped", full_length_amplicons, full_length_hitids),
+        "Full-length is a subtotal, not an additional category.",
+        "Each HitID is counted once using its best reported probe category.",
+        "% Amp = retained amplicons; % PCR+ = unique PCR-positive HitIDs; % DB = all validation records.",
+        "No BLAST hit applies only to assessed retained products; it is not a PCR failure.",
+    ])
+    return lines
+
+
 def _check_amplicon_rows(valid_rows: list[dict[str, object]]) -> dict[int, dict[str, object]]:
     """Avoid silent dict overwrites when duplicate PCR amplicon IDs are supplied."""
     valid_by_ampid: dict[int, dict[str, object]] = {}
@@ -276,7 +313,6 @@ def summarize_probe_blast(
         for name in ("0_MISMATCH", "1_MISMATCH", "2_MISMATCHES", "GE3_MISMATCHES")
     )
     exact_probe_amplicons = amplicon_counts["0_MISMATCH"]
-    exact_probe_hitids = counts["0_MISMATCH"]
     pcr_positive_hitids = len(hitid_summary)
     if pcr_positive_hitids > total_target_sequences:
         raise ValueError(
@@ -291,8 +327,10 @@ def summarize_probe_blast(
     _write_summary_table(amplicon_file, amplicon_summary)
     _write_summary_table(hitid_file, hitid_summary)
 
-    def _pct(value: int, total: int) -> float:
-        return 100.0 * value / total if total else 0.0
+    table_lines = _probe_count_table(
+        amplicon_counts, counts, total_valid_amplicons, pcr_positive_hitids,
+        total_target_sequences, full_length_amplicons, full_length_hitids,
+    )
 
     summary_lines = [
         f"BLAST probe summary — {scheme}",
@@ -301,58 +339,9 @@ def summarize_probe_blast(
         f"Original VarVAMP probe: {probe}",
         f"Probe length: {probe_length} nt",
         f"Concrete BLAST query variants: {concrete_query_count}",
-        f"Retained MFEprimer amplicons: {len(valid_rows)}",
-        f"Unique PCR-positive HitIDs: {pcr_positive_hitids}",
         f"Raw BLAST HSPs: {len(raw_hits)}",
         "",
-        "AMPlicon-level probe statistics:",
-        f"Retained amplicons analysed: {total_valid_amplicons}",
-        (
-            "Exact probe sequence (0 mismatch): "
-            f"{exact_probe_amplicons} / {total_valid_amplicons} "
-            f"= {_pct(exact_probe_amplicons, total_valid_amplicons):.2f} %"
-        ),
-        (
-            "Full-length probe alignments (any mismatch count): "
-            f"{full_length_amplicons} / {total_valid_amplicons} "
-            f"= {_pct(full_length_amplicons, total_valid_amplicons):.2f} %"
-        ),
-        f"0 mismatch: {amplicon_counts['0_MISMATCH']}",
-        f"1 mismatch: {amplicon_counts['1_MISMATCH']}",
-        f"2 mismatches: {amplicon_counts['2_MISMATCHES']}",
-        f">=3 mismatches: {amplicon_counts['GE3_MISMATCHES']}",
-        f"Partial/gapped hit only: {amplicon_counts['PARTIAL_ONLY']}",
-        f"No BLAST hit: {amplicon_counts['NO_HIT']}",
-        "",
-        "HITID-level probe statistics (unique PCR-positive targets):",
-        f"Unique PCR-positive HitIDs analysed: {pcr_positive_hitids}",
-        (
-            "Exact probe sequence (0 mismatch): "
-            f"{exact_probe_hitids} / {pcr_positive_hitids} "
-            f"= {_pct(exact_probe_hitids, pcr_positive_hitids):.2f} %"
-        ),
-        (
-            "Full-length probe alignments (any mismatch count): "
-            f"{full_length_hitids} / {pcr_positive_hitids} "
-            f"= {_pct(full_length_hitids, pcr_positive_hitids):.2f} %"
-        ),
-        f"0 mismatch: {counts['0_MISMATCH']}",
-        f"1 mismatch: {counts['1_MISMATCH']}",
-        f"2 mismatches: {counts['2_MISMATCHES']}",
-        f">=3 mismatches: {counts['GE3_MISMATCHES']}",
-        f"Partial/gapped hit only: {counts['PARTIAL_ONLY']}",
-        f"No BLAST hit: {counts['NO_HIT']}",
-        "",
-        (
-            "Full-length ungapped BLAST matches among PCR-positive HitIDs: "
-            f"{full_length_hitids} / {pcr_positive_hitids} "
-            f"= {_pct(full_length_hitids, pcr_positive_hitids):.2f} %"
-        ),
-        (
-            "Full-length ungapped probe matches relative to the complete "
-            f"validation database: {full_length_hitids} / {total_target_sequences} "
-            f"= {_pct(full_length_hitids, total_target_sequences):.2f} %"
-        ),
+        *table_lines,
         "",
         "Full-length ungapped definition:",
         f"- query starts at 1 and ends at {probe_length};",
@@ -394,30 +383,7 @@ def summarize_probe_blast(
             "WARNING: probe statistics include non-TARGET PCR products: "
             + ", ".join(non_target_classes)
         )
-    print("Biological coverage — unique PCR-positive targets")
-    print(f"  PCR-positive HitIDs   {pcr_positive_hitids}")
-    for key, label in (
-        ("0_MISMATCH", "Exact probe"),
-        ("1_MISMATCH", "1 mismatch"),
-        ("2_MISMATCHES", "2 mismatches"),
-        ("GE3_MISMATCHES", ">=3 mismatches"),
-        ("PARTIAL_ONLY", "Partial/gapped"),
-        ("NO_HIT", "No hit"),
-    ):
-        print(f"  {label:<21} {counts[key]:>4}  {_pct(counts[key], pcr_positive_hitids):6.2f} %")
-    print(f"  {'Full-length site':<21} {full_length_hitids:>4}  {_pct(full_length_hitids, pcr_positive_hitids):6.2f} %")
-
-    print("\nTechnical amplicon statistics")
-    print(f"  Retained amplicons    {total_valid_amplicons}")
-    for key, label in (
-        ("0_MISMATCH", "Exact probe"),
-        ("1_MISMATCH", "1 mismatch"),
-        ("2_MISMATCHES", "2 mismatches"),
-        ("GE3_MISMATCHES", ">=3 mismatches"),
-        ("PARTIAL_ONLY", "Partial/gapped"),
-        ("NO_HIT", "No hit"),
-    ):
-        print(f"  {label:<21} {amplicon_counts[key]}")
+    print("\n".join(table_lines))
 
     if _run_management.VERBOSE:
         print(f"\nRaw BLAST               {raw_file}")

@@ -1,0 +1,2 @@
+QueryVariant	ConcreteSequence	TargetAmplicons	AmpliconExact0Mismatch	AmpliconOneMismatch	AmpliconTwoMismatches	AmpliconGE3Mismatches	AmpliconPartialOnly	AmpliconNoHit	AmpliconFullLengthSite	PCRPositiveHitIDs	Exact0Mismatch	OneMismatch	TwoMismatches	GE3Mismatches	PartialOnly	NoHit	FullLengthSite	ExactPercentPCRPositive	LE1MismatchPercentPCRPositive	LE2MismatchPercentPCRPositive	FullLengthPercentPCRPositive
+varVAMP_4_PROBE_variant_1	CGGGTCGCCTCGTCATTACCA	70	70	0	0	0	0	0	70	70	70	0	0	0	0	0	70	100.0	100.0	100.0	100.0

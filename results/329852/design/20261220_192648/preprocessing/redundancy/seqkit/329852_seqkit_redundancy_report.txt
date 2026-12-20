@@ -1,0 +1,6 @@
+REDUNDANCY REDUCTION REPORT
+=======================================================
+Strategy: seqkit
+Sequences before: 11
+Sequences removed: 0 (0.00 %)
+Sequences retained: 11 (100.00 %)

@@ -2,19 +2,25 @@
 # Copyright (C) 2026 Aymane Faham
 """Map TILED MFEprimer products and quantify per-genome sequence coverage.
 
-This is an independent Workflow 02 analysis stage; it does NOT re-run PCR
-prediction and is not yet wired into workflow.py/reporting.py.
+This is a Workflow 02 post-validation stage; it does NOT re-run PCR
+prediction. The individual mode can be called by the validation workflow.
 
 Inputs from a finished TILED validation run:
     validation_manifest.json
     inputs/assay_sequences/assay_metadata.tsv
     database/retained/ or database/filtered/ FASTA (via manifest)
     mfeprimer/<scheme>/amplicons_all.tsv
+    mfeprimer/<scheme>/amplicons_all.fasta (individual alignment only)
 
 Without reference alignment, this module reports verified template-binding
 intervals on the supplied validation sequences only. Reference-based locus
 and partial-sequence assessments require PAF alignments with a CIGAR (cg:Z:).
 Use --align to generate these with minimap2, or --paf to supply them.
+Use --individual-align for a separate local alignment audit of existing
+predicted product FASTA sequences against their own source genomes. This
+mode does not use a design reference or consensus and writes separate files.
+The optional --compact layout retains the alignment TSV, BED and provenance
+JSON; derived tables are delegated to readers of the compact schema.
 
 Coordinates: all in-memory intervals and BED are 0-based, half-open.
 MFEprimer BindingStart1/BindingEnd1 are 1-based inclusive. They describe
@@ -29,12 +35,13 @@ import json
 import re
 import shutil
 import subprocess
+import tempfile
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable
 
-from .fasta import read_fasta
+from .fasta import read_fasta, read_fasta_with_full_headers
 from .run_management import portable_project_path, sha256_file
 
 Interval = tuple[int, int]
@@ -778,6 +785,413 @@ def run_tiled_mapping(
     }
 
 
+# Individual alignment is a separate computational audit. It does not alter
+# the existing reference-based or MFEprimer-coordinate reports.
+_INDIVIDUAL_COLUMNS = [
+    "HitID", "Scheme", "Pool", "AmpID", "ProductClass", "SizePass",
+    "CoverageEligible", "ReportedProductSizeBp", "AmpliconSequenceLengthBp",
+    "SizeMetadataMatchesSequence", "MFEprimerBindingStatus",
+    "MFEprimerBindingStart0", "MFEprimerBindingEnd0",
+    "AlignmentStatus", "AlignmentNote", "Strand", "GenomeStart0", "GenomeEnd0",
+    "QueryStart0", "QueryEnd0", "AlignedGenomeBp", "AlignedQueryBp",
+    "QueryMappedPercent", "ExactACGTMatches", "AmbiguousPairedBases",
+    "ExactACGTMatchPercent", "AlignmentScore", "OuterSpanAgreement",
+    "IncludedInTargetBreadth",
+]
+
+
+@dataclass(frozen=True)
+class IndividualAlignment:
+    status: str
+    note: str = ""
+    strand: str = ""
+    blocks: tuple[Interval, ...] = ()
+    query_span: Interval | None = None
+    query_bp: int = 0
+    exact_matches: int = 0
+    ambiguous_pairs: int = 0
+    score: float | None = None
+
+
+def _load_amplicon_sequences(
+    run_dir: Path, products: list[Product], selected: list[str],
+) -> tuple[dict[tuple[str, int], str], list[Path]]:
+    """Match each exported product FASTA record to its original TSV record."""
+    by_scheme: dict[str, dict[int, Product]] = defaultdict(dict)
+    for product in products:
+        by_scheme[product.scheme][product.amp_id] = product
+
+    result: dict[tuple[str, int], str] = {}
+    paths: list[Path] = []
+    for scheme in selected:
+        path = run_dir / "mfeprimer" / scheme / "amplicons_all.fasta"
+        paths.append(path)
+        if not path.is_file():
+            raise FileNotFoundError(f"Required product FASTA not found: {path}")
+        expected = by_scheme[scheme]
+        # MFEprimer writes a zero-byte FASTA for an assay with no products.
+        records = read_fasta_with_full_headers(path) if path.stat().st_size else []
+        seen: set[int] = set()
+        for header, sequence in records:
+            match = re.fullmatch(r"Amp_(\d+)\|HitID=.+\|Scheme=.+\|Pair=.+\|Size=\d+", header)
+            if not match:
+                raise ValueError(f"Unexpected product FASTA header in {path}: {header!r}")
+            amp_id = int(match.group(1))
+            if amp_id in seen or amp_id not in expected:
+                raise ValueError(f"Duplicate/unknown product {scheme}/Amp_{amp_id} in {path}")
+            product = expected[amp_id]
+            prefix = f"Amp_{amp_id}|HitID={product.hitid}|Scheme={scheme}|Pair="
+            suffix = f"|Size={product.size}"
+            if not header.startswith(prefix) or not header.endswith(suffix):
+                raise ValueError(f"Product FASTA/TSV identity mismatch: {scheme}/Amp_{amp_id}")
+            seen.add(amp_id)
+            result[(scheme, amp_id)] = sequence
+        if seen != set(expected):
+            missing = sorted(set(expected) - seen)
+            raise ValueError(f"Missing product FASTA records in {path}: {missing[:10]}")
+    return result, paths
+
+
+def _audit_individual_alignment(
+    genome: str, amplicon: str, aligner: object,
+) -> IndividualAlignment:
+    """Align an already predicted product only to its recorded source sequence.
+
+    Retain unique optimal placements. Equal-scoring alternatives are reported
+    as ambiguous rather than choosing a position arbitrarily.
+    """
+    from Bio.Seq import reverse_complement
+
+    candidates = (("+", amplicon), ("-", str(reverse_complement(amplicon))))
+    scores = [float(aligner.score(genome, query)) for _, query in candidates]
+    best = max(scores)
+    if best <= 0.0:
+        return IndividualAlignment("NO_ALIGNMENT", "No positive local alignment score", score=best)
+    if abs(scores[0] - scores[1]) <= aligner.epsilon:
+        return IndividualAlignment("AMBIGUOUS_ALIGNMENT", "Equal optimal scores on both strands", score=best)
+
+    strand, query = candidates[scores.index(best)]
+    alignments = aligner.align(genome, query)
+    try:
+        count = len(alignments)
+    except OverflowError:
+        return IndividualAlignment("AMBIGUOUS_ALIGNMENT", "Too many optimal alignments to count", score=best)
+    if count != 1:
+        return IndividualAlignment(
+            "AMBIGUOUS_ALIGNMENT" if count > 1 else "NO_ALIGNMENT",
+            f"{count} optimal placements on the best strand", score=best,
+        )
+
+    alignment = alignments[0]
+    target_blocks, query_blocks = alignment.aligned
+    blocks: list[Interval] = []
+    query_ranges: list[Interval] = []
+    exact = ambiguous = paired = 0
+    for (a, b), (c, d) in zip(target_blocks, query_blocks, strict=True):
+        start, end, qstart, qend = map(int, (a, b, c, d))
+        if not (0 <= start < end <= len(genome) and 0 <= qstart < qend <= len(query)):
+            raise RuntimeError("Individual alignment produced invalid coordinates.")
+        if end - start != qend - qstart:
+            raise RuntimeError("Individual alignment returned unequal paired blocks.")
+        blocks.append((start, end))
+        query_ranges.append((qstart, qend))
+        paired += end - start
+        for base_a, base_b in zip(genome[start:end], query[qstart:qend], strict=True):
+            if base_a not in "ACGT" or base_b not in "ACGT":
+                ambiguous += 1
+            elif base_a == base_b:
+                exact += 1
+
+    if not blocks or not paired:
+        return IndividualAlignment("NO_ALIGNMENT", "No paired sequence blocks", score=best)
+    query_start, query_end = query_ranges[0][0], query_ranges[-1][1]
+    if strand == "-":
+        query_start, query_end = len(query) - query_end, len(query) - query_start
+
+    status = "UNIQUE_COMPLETE_QUERY" if paired == len(amplicon) else "UNIQUE_PARTIAL_QUERY"
+    return IndividualAlignment(
+        status, "", strand, tuple(blocks), (query_start, query_end),
+        paired, exact, ambiguous, best,
+    )
+
+
+def run_individual_alignment(
+    validation_run: Path,
+    *,
+    project_root: Path | None = None,
+    output_dir: Path | None = None,
+    compact: bool = False,
+) -> dict[str, object]:
+    """Audit existing predicted products against their own FASTA records.
+
+    No design consensus, PAF, or new PCR prediction is used. The legacy
+    mapping output stays unchanged. This report describes computational
+    sequence consistency and must not be interpreted as sequencing success.
+
+    Compact schema v2 stores the same product rows and BED blocks, plus the
+    complete source record lengths and assay metadata in its JSON summary.
+    The historical schema v1 remains the default during reader migration.
+    """
+    try:
+        import Bio
+        from Bio.Align import PairwiseAligner
+    except ImportError as error:
+        raise RuntimeError("Individual alignment requires Biopython from the project environment.") from error
+
+    run_dir = validation_run.expanduser().resolve()
+    root = (project_root or Path.cwd()).expanduser().resolve()
+    output = (output_dir or run_dir / "tiled_individual_alignment").expanduser().resolve()
+    if output.exists():
+        raise FileExistsError(f"Individual alignment output exists: {output}. Choose a fresh --output-dir.")
+
+    manifest_path = run_dir / "validation_manifest.json"
+    manifest_hash = sha256_file(manifest_path)
+    manifest, lengths, selected, fasta = _load_run(run_dir, root)
+    if manifest.get("coverage_denominator_sequences", len(lengths)) != len(lengths):
+        raise ValueError("Retained FASTA sequence count differs from validation manifest.")
+    assays = _load_assays(run_dir, selected)
+    products = _load_products(run_dir, assays, lengths)
+    genomes = dict(read_fasta(fasta))
+    if {key: len(seq) for key, seq in genomes.items()} != lengths:
+        raise ValueError("Retained genome FASTA changed while being loaded.")
+    sequences, product_fastas = _load_amplicon_sequences(run_dir, products, selected)
+    source_files = [
+        run_dir / "validation_manifest.json", fasta,
+        run_dir / "inputs" / "assay_sequences" / "assay_metadata.tsv",
+        *(run_dir / "mfeprimer" / scheme / "amplicons_all.tsv" for scheme in selected),
+        *product_fastas,
+    ]
+    tm_file = run_dir / "mfeprimer" / "mfeprimer_tm_parameters.tsv"
+    if tm_file.is_file():
+        source_files.append(tm_file)
+    source_hashes = {path: sha256_file(path) for path in source_files}
+    if source_hashes[manifest_path] != manifest_hash:
+        raise RuntimeError("Validation manifest changed while loading alignment inputs.")
+    database = manifest["validation_database"]
+    expected_digest = database.get("retained_fasta_permanent_sha256") or database.get("retained_sha256")
+    if expected_digest is not None and source_hashes[fasta] != expected_digest:
+        raise ValueError("Retained FASTA differs from validation manifest.")
+
+    # Use a documented standard nucleotide similarity preset for this
+    # computational audit. No assay-specific acceptance thresholds are applied.
+    aligner = PairwiseAligner(scoring="blastn", mode="local")
+    per_product: list[list[object]] = []
+    bed_rows: list[list[object]] = []
+    counters: dict[tuple[str, str], Counter] = defaultdict(Counter)
+    coverage: dict[str, list[Interval]] = defaultdict(list)
+    complete_coverage: dict[str, list[Interval]] = defaultdict(list)
+    status_counts: Counter = Counter()
+    comparisons: Counter = Counter()
+
+    for product in products:
+        query = sequences[(product.scheme, product.amp_id)]
+        counts = counters[(product.hitid, product.scheme)]
+        counts["predicted"] += 1
+        if product.product_class != "TARGET":
+            outcome = IndividualAlignment("NOT_EVALUATED", "Non-TARGET product")
+        else:
+            counts["target"] += 1
+            if not (product.size_pass and product.eligible):
+                outcome = IndividualAlignment("NOT_EVALUATED", "Excluded by original coverage selection")
+            else:
+                counts["eligible"] += 1
+                outcome = _audit_individual_alignment(genomes[product.hitid], query, aligner)
+
+        status_counts[outcome.status] += 1
+        counts[outcome.status] += 1
+        blocks = outcome.blocks
+        span = (blocks[0][0], blocks[-1][1]) if blocks else None
+        include = bool(blocks) and product.product_class == "TARGET" and product.size_pass and product.eligible
+        comparison = (
+            "NOT_ASSESSED" if span is None
+            else "REPORTED_BINDING_UNVERIFIED" if product.binding_status != "VALIDATED" or product.binding is None
+            else "SAME_OUTER_SPAN" if span == product.binding else "DIFFERENT_OUTER_SPAN"
+        )
+        comparisons[comparison] += 1
+        if include:
+            coverage[product.hitid].extend(blocks)
+            if outcome.status == "UNIQUE_COMPLETE_QUERY":
+                complete_coverage[product.hitid].extend(blocks)
+            for index, (start, end) in enumerate(blocks, 1):
+                bed_rows.append([
+                    product.hitid, start, end,
+                    f"{product.scheme}|Amp_{product.amp_id}|block_{index}",
+                    0, outcome.strand,
+                ])
+
+        per_product.append([
+            product.hitid, product.scheme, assays[product.scheme].pool, product.amp_id,
+            product.product_class, "YES" if product.size_pass else "NO",
+            "YES" if product.eligible else "NO", product.size, len(query),
+            "YES" if len(query) == product.size else "NO",
+            product.binding_status,
+            product.binding[0] if product.binding else "",
+            product.binding[1] if product.binding else "",
+            outcome.status, outcome.note, outcome.strand,
+            span[0] if span else "", span[1] if span else "",
+            outcome.query_span[0] if outcome.query_span else "",
+            outcome.query_span[1] if outcome.query_span else "",
+            interval_bases(blocks) if blocks else "",
+            outcome.query_bp if blocks else "",
+            round(100 * outcome.query_bp / len(query), 4) if blocks else "",
+            outcome.exact_matches if blocks else "",
+            outcome.ambiguous_pairs if blocks else "",
+            round(100 * outcome.exact_matches / outcome.query_bp, 4) if outcome.query_bp else "",
+            outcome.score if outcome.score is not None else "",
+            comparison, "YES" if include else "NO",
+        ])
+
+    genome_rows: list[list[object]] = []
+    assay_rows: list[list[object]] = []
+    matrix_rows: list[list[object]] = []
+    gap_rows: list[list[object]] = []
+    for hitid, length in lengths.items():
+        merged = merge_intervals(coverage[hitid])
+        covered = interval_bases(merged)
+        complete = interval_bases(complete_coverage[hitid])
+        if not 0 <= complete <= covered <= length:
+            raise RuntimeError(f"Individual alignment coverage out of bounds: {hitid}")
+        if compact:
+            # These aggregate views are reproducible from the product rows,
+            # local BED blocks and source record lengths, and need not be
+            # materialized in the compact layout.
+            continue
+        states: list[str] = []
+        total: Counter = Counter()
+        for scheme in selected:
+            c = counters[(hitid, scheme)]
+            total.update(c)
+            if c["UNIQUE_COMPLETE_QUERY"]:
+                state = "UNIQUE_COMPLETE_QUERY"
+            elif c["UNIQUE_PARTIAL_QUERY"]:
+                state = "UNIQUE_PARTIAL_QUERY"
+            elif c["AMBIGUOUS_ALIGNMENT"]:
+                state = "AMBIGUOUS_ALIGNMENT"
+            elif c["eligible"]:
+                state = "NO_ALIGNMENT"
+            elif c["target"]:
+                state = "NO_ELIGIBLE_TARGET"
+            else:
+                state = "NO_PREDICTED_TARGET"
+            states.append(state)
+            assay_rows.append([
+                hitid, scheme, assays[scheme].pool, c["predicted"], c["target"],
+                c["eligible"], c["UNIQUE_COMPLETE_QUERY"], c["UNIQUE_PARTIAL_QUERY"],
+                c["AMBIGUOUS_ALIGNMENT"], c["NO_ALIGNMENT"], state,
+            ])
+        genome_rows.append([
+            hitid, length, total["predicted"], total["target"], total["eligible"],
+            total["UNIQUE_COMPLETE_QUERY"], total["UNIQUE_PARTIAL_QUERY"],
+            total["AMBIGUOUS_ALIGNMENT"], total["NO_ALIGNMENT"],
+            covered, round(100 * covered / length, 4),
+            complete, round(100 * complete / length, 4),
+        ])
+        matrix_rows.append([hitid, *states])
+        for start, end in complement(merged, length):
+            gap_rows.append([hitid, start, end, "NOT_COVERED_BY_UNIQUE_ALIGNMENTS"])
+
+    filenames = {
+        "product_alignments": "individual_alignments.tsv",
+        "genome_coverage": "individual_genome_coverage.tsv",
+        "assay_summary": "individual_assay_summary.tsv",
+        "assay_matrix": "individual_assay_matrix.tsv",
+        "mapping_bed": "individual_mapping.bed",
+        "uncovered_regions": "individual_uncovered_regions.tsv",
+        "summary": "individual_alignment_summary.json",
+    }
+    if compact:
+        filenames = {
+            key: name for key, name in filenames.items()
+            if key in {"product_alignments", "mapping_bed", "summary"}
+        }
+    if any(sha256_file(path) != digest for path, digest in source_hashes.items()):
+        raise RuntimeError("Individual alignment input changed during processing; no report published.")
+    summary = {
+        "schema_version": 2 if compact else 1,
+        "stage": "tiled_individual_alignment",
+        "selected_assays": selected,
+        "validation_sequences": len(lengths),
+        "predicted_products": len(products),
+        "genome_assay_combinations": len(lengths) * len(selected),
+        "reference_consensus_used": False,
+        "alignment_engine": {"name": "Biopython PairwiseAligner", "version": Bio.__version__,
+                             "mode": "local", "scoring_preset": "blastn"},
+        "alignment_status_counts": dict(status_counts),
+        "reported_outer_span_comparison_counts": dict(comparisons),
+        "source_sha256": {portable_project_path(path): digest for path, digest in source_hashes.items()},
+        "outputs": {key: portable_project_path(output / name) for key, name in filenames.items()},
+        "limitations": [
+            "This is a consistency audit of existing MFEprimer predicted products.",
+            "Each eligible TARGET query is aligned only to its recorded source HitID.",
+            "Alternative optimal alignments are not assigned arbitrary coordinates.",
+            "Alignment blocks are zero-based half-open positions in the source FASTA.",
+            "Unique aligned breadth includes partial queries; complete-query breadth is reported separately.",
+            "Breadth is relative to the supplied FASTA record length, not inferred full-genome length.",
+            "An alignment block can include mismatches or ambiguous letters; exact ACGT matches are reported separately.",
+            "Uncovered intervals are not evidence of biological dropout.",
+            "Equal outer spans alone are not proof of identical alignments.",
+            "Regions are not independent sequencing observations or experimental PCR confirmation.",
+        ],
+    }
+
+    if compact:
+        # Retain all source IDs, including those with no predicted products.
+        # No sequence bytes or duplicate per-genome/assay statistics are saved.
+        summary.update({
+            "artifact_layout": "compact",
+            "genome_lengths": lengths,
+            "assay_pools": {scheme: assays[scheme].pool for scheme in selected},
+            "derived_tables": "RECONSTRUCT_FROM_PRODUCT_ROWS_AND_BED",
+        })
+
+    # Stage files in a temporary sibling directory so a failing write cannot
+    # leave a seemingly completed result. Never overwrite an existing report.
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".tiled_individual_", dir=output.parent) as tmp:
+        stage = Path(tmp)
+        _save_tsv(stage / filenames["product_alignments"], _INDIVIDUAL_COLUMNS, per_product)
+        if not compact:
+            _save_tsv(stage / filenames["genome_coverage"], [
+                "HitID", "SequenceLengthBp", "PredictedProducts", "TargetProducts", "EligibleTargets",
+                "UniqueCompleteQueries", "UniquePartialQueries", "AmbiguousAlignments", "NoAlignments",
+                "UniqueAlignedTargetBp", "UniqueAlignedTargetBreadthPercent",
+                "CompleteQueryAlignedTargetBp", "CompleteQueryAlignedTargetBreadthPercent",
+            ], genome_rows)
+            _save_tsv(stage / filenames["assay_summary"], [
+                "HitID", "Scheme", "Pool", "PredictedProducts", "TargetProducts", "EligibleTargets",
+                "UniqueCompleteQueries", "UniquePartialQueries", "AmbiguousAlignments",
+                "NoAlignments", "IndividualAlignmentStatus",
+            ], assay_rows)
+            _save_tsv(stage / filenames["assay_matrix"], ["HitID", *selected], matrix_rows)
+            _save_tsv(stage / filenames["uncovered_regions"], [
+                "HitID", "Start0", "End0", "Interpretation",
+            ], gap_rows)
+        with (stage / filenames["mapping_bed"]).open("w", encoding="utf-8", newline="") as handle:
+            csv.writer(handle, delimiter="\t").writerows(bed_rows)
+        if compact:
+            summary["output_sha256"] = {
+                name: sha256_file(stage / name)
+                for key, name in filenames.items() if key != "summary"
+            }
+        (stage / filenames["summary"]).write_text(
+            json.dumps(summary, indent=2) + "\n", encoding="utf-8",
+        )
+        if output.exists():
+            raise FileExistsError(f"Individual alignment output already exists: {output}")
+        stage.rename(output)
+
+    print(f"TILED individual alignment: {len(lengths)} sequences, {len(selected)} assays, {len(products)} products")
+    print("Design consensus: NOT USED")
+    if compact:
+        print("Output layout: COMPACT (product TSV, BED, provenance JSON)")
+    if not sum(count for state, count in status_counts.items() if state != "NOT_EVALUATED"):
+        print("Mapping assessment: NO ELIGIBLE TARGET PRODUCTS")
+    for status, count in sorted(status_counts.items()):
+        print(f"{status}: {count}")
+    print(f"Output: {output}")
+    return {key: output / name for key, name in filenames.items()}
+
+
 def main(argv: list[str] | None = None) -> int:
     """Standalone entry point: python -m pcr_workflow.validation.tiled_mapping."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -793,20 +1207,36 @@ def main(argv: list[str] | None = None) -> int:
                        help="Generate reference_alignment.paf with minimap2 (requires installation)")
     group.add_argument("--paf", type=Path, default=None,
                        help="Existing minimap2 -c PAF, validation query vs design reference")
+    group.add_argument("--individual-align", action="store_true",
+                       help="Audit each existing eligible product against its own source FASTA; no consensus used")
+    parser.add_argument(
+        "--compact", action="store_true",
+        help="Write the compact individual layout (requires a compact-aware reader).",
+    )
     parser.add_argument("--threads", type=int, default=4)
     parser.add_argument("--min-mapq", type=int, default=0)
     parser.add_argument("--min-region-fraction", type=float, default=0.95)
     parser.add_argument("--min-locus-fraction", type=float, default=0.80)
     args = parser.parse_args(argv)
+    if args.compact and not args.individual_align:
+        parser.error("--compact requires --individual-align")
     try:
-        run_tiled_mapping(
-            args.validation_run, project_root=args.project_root,
-            output_dir=args.output_dir, reference_fasta=args.reference_fasta,
-            paf_file=args.paf, align=args.align, threads=args.threads,
-            min_mapq=args.min_mapq,
-            min_region_fraction=args.min_region_fraction,
-            min_locus_fraction=args.min_locus_fraction,
-        )
+        if args.individual_align:
+            if args.reference_fasta is not None:
+                raise ValueError("--individual-align does not use --reference-fasta.")
+            run_individual_alignment(
+                args.validation_run, project_root=args.project_root,
+                output_dir=args.output_dir, compact=args.compact,
+            )
+        else:
+            run_tiled_mapping(
+                args.validation_run, project_root=args.project_root,
+                output_dir=args.output_dir, reference_fasta=args.reference_fasta,
+                paf_file=args.paf, align=args.align, threads=args.threads,
+                min_mapq=args.min_mapq,
+                min_region_fraction=args.min_region_fraction,
+                min_locus_fraction=args.min_locus_fraction,
+            )
     except (OSError, ValueError, RuntimeError, KeyError, json.JSONDecodeError) as error:
         parser.exit(1, f"ERROR: {error}\n")
     return 0

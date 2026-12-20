@@ -1,0 +1,12 @@
+
+Input dataset statistics
+========================
+Number of sequences:          11
+Ungapped length range:       3525-3605 nt
+Mean ungapped length:         3561.82 nt
+Median ungapped length:       3569.00 nt
+Mean GC (A/C/G/T only):       51.84 %
+Ambiguous characters:         0 (0.0000 %)
+Gap characters present:       0
+Unique exact sequences:       11
+Exact duplicate records:      0

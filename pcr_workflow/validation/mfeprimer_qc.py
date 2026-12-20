@@ -1,7 +1,12 @@
 
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Aymane Faham
-"""MFEprimer hairpin/dimer QC, primer properties and product overviews."""
+"""MFEprimer hairpin/dimer QC, primer properties and product overviews.
+
+Default terminal summaries are detailed for one selected assay and compact
+for several selected assays; --verbose restores detailed tables for all.
+Parsed results and the existing TSV export schemas are unchanged.
+"""
 
 from __future__ import annotations
 
@@ -11,6 +16,11 @@ from pathlib import Path
 
 from . import run_management as _run_management
 from .mfeprimer import classify_mfeprimer_product, parse_mfeprimer3_report
+
+
+def _show_detailed_qc(selected_schemes: list[str]) -> bool:
+    """One selected assay can be inspected in detail, regardless of design mode."""
+    return len(selected_schemes) == 1 or _run_management.VERBOSE
 
 
 def parse_mfeprimer_secondary_structures(report_file: Path) -> dict[str, object]:
@@ -168,6 +178,8 @@ def print_secondary_structure_qc(
 
     print("\nSecondary-structure QC — MFEprimer")
     print("----------------------------------")
+    print(f"Mode: {assay_mode.upper()} | Selected assays: {len(selected_schemes)}")
+    detailed = _show_detailed_qc(selected_schemes)
 
     if not available:
         print(
@@ -207,6 +219,13 @@ def print_secondary_structure_qc(
     positive_found = False
     for scheme in selected_schemes:
         result = secondary_by_scheme[scheme]
+        for label, count, items in (
+            ("Hairpin", result["hairpin_count"], result["hairpins"]),
+            ("Dimer", result["dimer_count"], result["dimers"]),
+        ):
+            if count is not None and count != len(items):
+                print(f"WARNING: {scheme} {label.lower()} details incomplete or inconsistent "
+                      f"({len(items)} parsed / {count} reported); see raw report.")
         reported_positive = (
             (result["hairpin_count"] or 0) > 0
             or (result["dimer_count"] or 0) > 0
@@ -215,6 +234,8 @@ def print_secondary_structure_qc(
             continue
 
         positive_found = True
+        if not detailed:
+            continue
         print(f"\nDetected structures — {scheme}")
         print("-" * (23 + len(scheme)))
 
@@ -264,6 +285,8 @@ def print_secondary_structure_qc(
 
     if not positive_found:
         print("\nNo hairpins or dimers were reported in the available QC sections.")
+    elif not detailed:
+        print("Parsed structure details: saved in QC tables; use --verbose for terminal details.")
 
     # Primer-only QC does not establish probe secondary-structure compatibility.
     if assay_mode.lower() == "qpcr":
@@ -272,6 +295,8 @@ def print_secondary_structure_qc(
             "secondary-structure QC. BLAST checks probe sequence specificity; "
             "probe hairpins and probe–primer dimers remain unassessed."
         )
+    elif assay_mode.lower() == "tiled":
+        print("TILED note: these are individual-assay QC results, not multiplex pool QC.")
 
 
 def save_secondary_structure_qc(
@@ -511,13 +536,30 @@ def print_general_potential_amplicon_statistics(
     selected_schemes: list[str],
     total_target_sequences: int,
 ) -> None:
-    """Display the complete MFEprimer product picture BEFORE any workflow filter."""
+    """Display a compact (or verbose) product overview BEFORE workflow filtering."""
     print("\nMFEprimer potential-product overview — BEFORE filtering")
     print("-------------------------------------------------------")
     print(
         "These are all potential products reported by MFEprimer. "
         "No TARGET/SELF_PRIMING exclusion has been applied yet."
     )
+
+    if not _show_detailed_qc(selected_schemes):
+        print(f"Validation database: {total_target_sequences} sequences")
+        print("TARGET products and TARGET HitIDs are separate counts. SELF/CROSS/OTHER count products.")
+        print(f"{'Scheme':<18} {'Potential':>9} {'Any HitIDs':>10} "
+              f"{'Target prod.':>12} {'Target HitIDs':>13} {'SELF':>8} {'CROSS':>8} {'OTHER':>8}")
+        print("-" * 93)
+        for scheme in selected_schemes:
+            preview = previews[scheme]
+            counts, hitids = preview["class_counts"], preview["class_unique_hitids"]
+            print(f"{scheme:<18} {int(preview['potential']):>9} "
+                  f"{int(preview['all_unique_hitids']):>10} "
+                  f"{int(counts.get('TARGET', 0)):>12} {int(hitids.get('TARGET', 0)):>13} "
+                  + " ".join(f"{int(counts.get(key, 0)):>8}"
+                             for key in ("SELF_PRIMING", "CROSS_SCHEME", "OTHER")))
+        _print_product_interpretation()
+        return
 
     for scheme in selected_schemes:
         preview = previews[scheme]
@@ -564,14 +606,18 @@ def print_general_potential_amplicon_statistics(
                 f"{n_hits:>14} {pct:>11.2f}%"
             )
 
-        print(
-            "\nTARGET = LEFT×RIGHT or RIGHT×LEFT. "
-            "SELF_PRIMING = LEFT×LEFT or RIGHT×RIGHT."
-        )
-        print(
-            "Note: class-specific unique HitID counts are not additive; the same "
-            "sequence may generate products in more than one class."
-        )
+    _print_product_interpretation()
+
+
+def _print_product_interpretation() -> None:
+    print(
+        "\nTARGET = LEFT×RIGHT or RIGHT×LEFT. "
+        "SELF = SELF_PRIMING (LEFT×LEFT or RIGHT×RIGHT); CROSS = CROSS_SCHEME."
+    )
+    print(
+        "Class-specific unique HitID counts are not additive; the same "
+        "sequence may generate products in more than one class."
+    )
 
     # Every single-assay input contains one primer pair. Consequently the
     # absence of CROSS_SCHEME products does not test cross-pair interactions.
@@ -591,6 +637,9 @@ def print_potential_amplicons_by_pair(
     selected_schemes: list[str],
 ) -> None:
     """Show potential MFEprimer amplicons at the exact primer-pair level."""
+    if not _show_detailed_qc(selected_schemes):
+        print("\nDetailed concrete primer-pair counts: use --verbose; raw reports are preserved.")
+        return
     print("\nPotential amplicons by primer pair")
     print("----------------------------------")
     print(

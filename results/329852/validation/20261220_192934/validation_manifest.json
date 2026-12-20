@@ -1,0 +1,175 @@
+{
+  "schema_version": 2,
+  "created_utc": "2026-12-20T19:31:31.267893+00:00",
+  "workflow_stage": "validation",
+  "path_base": "repository_root",
+  "path_policy": "repository-relative when inside the project; absolute only for external paths",
+  "project_name": "329852",
+  "run_id": "20261220_192934",
+  "parent_design": {
+    "manifest": "results/329852/design/20261220_192851/assay_design_manifest.json",
+    "run_id": "20261220_192851",
+    "mode": "tiled",
+    "varvamp_result_dir": "results/329852/design/20261220_192851/varvamp",
+    "design_input_fasta": "data/design/329852.fasta",
+    "design_input_sha256": "4d3fb11bd2ef69e0897d5a63a74768ab8e28d7b3a327a09ecafd0b8be1be6a92"
+  },
+  "input_role": "validation_database",
+  "validation_database": {
+    "source_fasta": "data/validation/329852.fasta",
+    "source_sha256": "efdd4d82226d41e070e2553150d6eb3a7ce1aef62e7e82f73a5b55737201a323",
+    "raw_statistics": {
+      "sequences": 150,
+      "min_length": 3048,
+      "max_length": 3605,
+      "mean_length": 3440.2466666666664,
+      "median_length": 3464.0,
+      "ambiguous": 110760
+    },
+    "length_filter": "keep all sequences",
+    "retained_fasta": "data/validation/329852.fasta",
+    "retained_sha256": "efdd4d82226d41e070e2553150d6eb3a7ce1aef62e7e82f73a5b55737201a323",
+    "retained_statistics": {
+      "sequences": 150,
+      "min_length": 3048,
+      "max_length": 3605,
+      "mean_length": 3440.2466666666664,
+      "median_length": 3464.0,
+      "ambiguous": 110760
+    },
+    "mfeprimer_formatted_fasta": "work/329852/validation/20261220_192934/database/mfeprimer/329852_fixed.fasta",
+    "mfeprimer_formatted_sha256": "5b71cb356b879c74a72e1cdbcb01789e5867c63955930d47f8cc432f69682735",
+    "index": {
+      "status": "CREATED",
+      "layout": "legacy index (.primerqc + .primerqc.fai)",
+      "files": [
+        "work/329852/validation/20261220_192934/database/mfeprimer/329852_fixed.fasta.primerqc",
+        "work/329852/validation/20261220_192934/database/mfeprimer/329852_fixed.fasta.primerqc.fai"
+      ]
+    },
+    "retained_fasta_permanent": "results/329852/validation/20261220_192934/database/retained/329852.fasta",
+    "retained_fasta_permanent_sha256": "efdd4d82226d41e070e2553150d6eb3a7ce1aef62e7e82f73a5b55737201a323",
+    "retained_fasta_permanent_is_copy": true
+  },
+  "workdir": "work/329852/validation/20261220_192934",
+  "results_dir": "results/329852/validation/20261220_192934",
+  "result_directories": {
+    "inputs": "results/329852/validation/20261220_192934/inputs",
+    "database": "results/329852/validation/20261220_192934/database",
+    "mfeprimer": "results/329852/validation/20261220_192934/mfeprimer",
+    "probe_blast": null,
+    "coverage": "results/329852/validation/20261220_192934/coverage",
+    "summary": null,
+    "tiled_mapping": null,
+    "tiled_multiplex": null,
+    "tiled_visualization": null
+  },
+  "stage_directories": {
+    "inputs": "results/329852/validation/20261220_192934/inputs",
+    "inputs.assay_sequences": "results/329852/validation/20261220_192934/inputs/assay_sequences",
+    "database": "results/329852/validation/20261220_192934/database",
+    "database.retained": "results/329852/validation/20261220_192934/database/retained",
+    "mfeprimer": "results/329852/validation/20261220_192934/mfeprimer",
+    "mfeprimer.quality_control": "results/329852/validation/20261220_192934/mfeprimer/quality_control",
+    "coverage": "results/329852/validation/20261220_192934/coverage",
+    "mfeprimer.varVAMP_0": "results/329852/validation/20261220_192934/mfeprimer/varVAMP_0",
+    "coverage.varVAMP_0": "results/329852/validation/20261220_192934/coverage/varVAMP_0",
+    "mfeprimer.varVAMP_1": "results/329852/validation/20261220_192934/mfeprimer/varVAMP_1",
+    "coverage.varVAMP_1": "results/329852/validation/20261220_192934/coverage/varVAMP_1",
+    "mfeprimer.varVAMP_2": "results/329852/validation/20261220_192934/mfeprimer/varVAMP_2",
+    "coverage.varVAMP_2": "results/329852/validation/20261220_192934/coverage/varVAMP_2"
+  },
+  "selected_assays": [
+    "varVAMP_0",
+    "varVAMP_1",
+    "varVAMP_2"
+  ],
+  "threads": {
+    "supported_tools": 10,
+    "blastn": "not applicable",
+    "seqkit_formatting": 4,
+    "mfeprimer_full_qc": "no user CPU flag in MFEprimer 3.1 full-QC command"
+  },
+  "mfeprimer_parameters": {
+    "mode": "defaults",
+    "min_size": 0,
+    "max_size": 2000,
+    "tm_cutoff": 30
+  },
+  "coverage_denominator_sequences": 150,
+  "product_filter": {
+    "target_only": true,
+    "description": "TARGET only (SELF_PRIMING excluded)",
+    "min_target_size": null,
+    "max_target_size": null
+  },
+  "probe_validation": {
+    "applicable": false,
+    "executed": false
+  },
+  "summary_files": {
+    "coverage_results": "results/329852/validation/20261220_192934/coverage/coverage_results.tsv",
+    "mfeprimer_runs": "results/329852/validation/20261220_192934/mfeprimer/mfeprimer_runs.tsv",
+    "secondary_structure_summary": "results/329852/validation/20261220_192934/mfeprimer/quality_control/secondary_structure_summary.tsv",
+    "secondary_structure_details": "results/329852/validation/20261220_192934/mfeprimer/quality_control/secondary_structure_details.tsv",
+    "expected_size_results": "results/329852/validation/20261220_192934/coverage/expected_size_summary.tsv",
+    "mfeprimer_tm_parameters": "results/329852/validation/20261220_192934/mfeprimer/mfeprimer_tm_parameters.tsv"
+  },
+  "tool_versions": {
+    "seqkit": "unknown flag: --version",
+    "mfeprimer": "unknown flag: --version",
+    "blastn": "not applicable"
+  },
+  "workflow_log": "results/329852/validation/20261220_192934/validation.log",
+  "assay_sequences_dir": "results/329852/validation/20261220_192934/inputs/assay_sequences",
+  "tiled_validation": {
+    "individual_assay_qc": true,
+    "multiplex_executed": false,
+    "genomic_breadth_executed": false,
+    "status_scope": "CORE_VALIDATION",
+    "individual_postvalidation": {
+      "path_base": "repository_root",
+      "status_source": "SEPARATE_STAGE_SUMMARIES",
+      "expected_summary_files": {
+        "individual_alignment": "results/329852/validation/20261220_192934/tiled_individual_alignment/individual_alignment_summary.json",
+        "individual_visualization": "results/329852/validation/20261220_192934/tiled_individual_visualization/tiled_visualization_summary.json",
+        "individual_reporting": "results/329852/validation/20261220_192934/tiled_individual_reporting/tiled_individual_report.json"
+      },
+      "note": "Expected locations only, not proof of completion. Do not rewrite the finalized validation manifest after postprocessing."
+    }
+  },
+  "varvamp_assay_metadata": {
+    "varVAMP_0": {
+      "amplicon_length": 1276,
+      "pool": "1",
+      "reference_start": 23,
+      "reference_end": 1298,
+      "forward_mean_tm": 59.7,
+      "reverse_mean_tm": 60.0
+    },
+    "varVAMP_1": {
+      "amplicon_length": 1180,
+      "pool": "2",
+      "reference_start": 1230,
+      "reference_end": 2409,
+      "forward_mean_tm": 61.2,
+      "reverse_mean_tm": 59.7
+    },
+    "varVAMP_2": {
+      "amplicon_length": 1282,
+      "pool": "1",
+      "reference_start": 2242,
+      "reference_end": 3523,
+      "forward_mean_tm": 59.1,
+      "reverse_mean_tm": 59.7
+    }
+  },
+  "assay_metadata_tsv": "results/329852/validation/20261220_192934/inputs/assay_sequences/assay_metadata.tsv",
+  "tiled_individual_postprocessing": {
+    "requested": true,
+    "individual_images_requested": false,
+    "new_alignment_layout": "compact",
+    "status": "SEPARATE_POST_VALIDATION_STAGE",
+    "report_directory": "results/329852/validation/20261220_192934/tiled_individual_reporting"
+  }
+}

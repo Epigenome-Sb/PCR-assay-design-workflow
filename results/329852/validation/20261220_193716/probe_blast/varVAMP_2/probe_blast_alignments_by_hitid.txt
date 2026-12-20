@@ -1,0 +1,1955 @@
+BLAST probe alignments — best amplicon per unique HitID
+Alignment blocks: 139 | Unique HitIDs: 139
+Associated mismatch table: probe_blast_mismatch_positions.tsv
+Symbols: | exact character identity, . mismatch, blank = gap
+Coordinates are 1-based: ProbePosition refers to the concrete query; SubjectCoordinate refers to the extracted MFEprimer amplicon, not the validation genome.
+On the reverse strand, TargetBase is in BLAST's aligned orientation.
+Mismatch TSVs contain only selected full-length ungapped alignments; absence of a mismatch row is not proof of an exact match.
+Results describe predicted sequence matches, not experimental qPCR performance.
+
+==============================================================================
+HitID: EF108464.1 | AmpID: 82 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_4 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTTGGCTTCTCACTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTTGGCTTCTCACTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: EF204940.1 | AmpID: 5 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799467.1 | AmpID: 88 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799473.1 | AmpID: 102 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799485.1 | AmpID: 24 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799486.1 | AmpID: 111 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799494.1 | AmpID: 81 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799495.1 | AmpID: 14 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799503.1 | AmpID: 29 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799515.1 | AmpID: 16 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799517.1 | AmpID: 19 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799523.1 | AmpID: 39 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799524.1 | AmpID: 112 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799533.1 | AmpID: 83 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799545.1 | AmpID: 109 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799546.1 | AmpID: 6 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799555.1 | AmpID: 64 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799556.1 | AmpID: 80 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799562.1 | AmpID: 60 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799570.1 | AmpID: 28 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799573.1 | AmpID: 138 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799590.1 | AmpID: 122 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799607.1 | AmpID: 65 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799609.1 | AmpID: 66 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799610.1 | AmpID: 119 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799611.1 | AmpID: 135 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799612.1 | AmpID: 12 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799613.1 | AmpID: 44 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799614.1 | AmpID: 41 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799615.1 | AmpID: 62 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799616.1 | AmpID: 74 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799617.1 | AmpID: 52 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799618.1 | AmpID: 31 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799619.1 | AmpID: 61 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799620.1 | AmpID: 25 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799621.1 | AmpID: 96 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799622.1 | AmpID: 114 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799623.1 | AmpID: 98 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799624.1 | AmpID: 55 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799625.1 | AmpID: 13 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799626.1 | AmpID: 124 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799627.1 | AmpID: 131 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799628.1 | AmpID: 76 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799629.1 | AmpID: 18 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799630.1 | AmpID: 129 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799631.1 | AmpID: 45 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799632.1 | AmpID: 47 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799634.1 | AmpID: 1 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799635.1 | AmpID: 58 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799636.1 | AmpID: 113 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799637.1 | AmpID: 136 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799638.1 | AmpID: 137 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799639.1 | AmpID: 132 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799640.1 | AmpID: 9 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799641.1 | AmpID: 48 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799642.1 | AmpID: 15 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799643.1 | AmpID: 73 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799644.1 | AmpID: 63 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799645.1 | AmpID: 94 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799646.1 | AmpID: 35 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799648.1 | AmpID: 91 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799649.1 | AmpID: 105 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799650.1 | AmpID: 40 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799651.1 | AmpID: 99 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799652.1 | AmpID: 125 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799653.1 | AmpID: 117 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799654.1 | AmpID: 127 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799655.1 | AmpID: 10 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799656.1 | AmpID: 57 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799657.1 | AmpID: 123 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799658.1 | AmpID: 75 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799659.1 | AmpID: 79 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799660.1 | AmpID: 37 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799661.1 | AmpID: 101 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799662.1 | AmpID: 121 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799663.1 | AmpID: 126 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799664.1 | AmpID: 130 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799665.1 | AmpID: 116 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799667.1 | AmpID: 67 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799668.1 | AmpID: 93 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799669.1 | AmpID: 27 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799670.1 | AmpID: 68 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799671.1 | AmpID: 56 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799672.1 | AmpID: 108 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799673.1 | AmpID: 54 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799674.1 | AmpID: 134 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799675.1 | AmpID: 8 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799676.1 | AmpID: 69 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799688.1 | AmpID: 70 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799689.1 | AmpID: 17 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799690.1 | AmpID: 85 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799691.1 | AmpID: 100 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799692.1 | AmpID: 34 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799693.1 | AmpID: 50 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799694.1 | AmpID: 32 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799695.1 | AmpID: 38 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799696.1 | AmpID: 89 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799697.1 | AmpID: 21 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799704.1 | AmpID: 107 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799705.1 | AmpID: 77 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799707.1 | AmpID: 22 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799708.1 | AmpID: 84 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799709.1 | AmpID: 43 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799710.1 | AmpID: 95 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799711.1 | AmpID: 92 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: FJ799712.1 | AmpID: 23 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: GQ153924.1 | AmpID: 115 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: GQ153925.1 | AmpID: 53 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: GQ153926.1 | AmpID: 87 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: GQ153927.1 | AmpID: 30 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: GQ456167.1 | AmpID: 4 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: HQ332484.1 | AmpID: 20 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: HQ332485.1 | AmpID: 71 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: HQ332486.1 | AmpID: 78 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: HQ332487.1 | AmpID: 36 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: HQ332488.1 | AmpID: 2 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: HQ332489.1 | AmpID: 51 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: HQ332490.1 | AmpID: 128 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: HQ332491.1 | AmpID: 42 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: HQ332492.1 | AmpID: 106 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: HQ332493.1 | AmpID: 3 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: HW823899.1 | AmpID: 33 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: JF719742.1 | AmpID: 49 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: JF719743.1 | AmpID: 90 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: JQ966307.1 | AmpID: 110 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_4 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTTGGCTTCTCACTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTTGGCTTCTCACTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: JQ966308.1 | AmpID: 103 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_4 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTTGGCTTCTCACTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTTGGCTTCTCACTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: LC710217.1 | AmpID: 7 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: LC710218.1 | AmpID: 139 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 82..60 | Strand on amplicon: -
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   82  TTCGGCTTCTCCCTCGACGCACG  60
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: LF706680.1 | AmpID: 120 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: LP869662.1 | AmpID: 118 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: LQ281049.1 | AmpID: 59 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: MA158507.1 | AmpID: 72 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: MA901438.1 | AmpID: 26 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: MK213795.1 | AmpID: 97 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: NC_001417.2 | AmpID: 104 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: V00642.1 | AmpID: 133 | Amplicon size: 107 bp
+Category: 0_MISMATCH
+Full-length ungapped: YES
+Identity: 100.0% | Alignment: 23 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 2.55e-09 | Bit score: 46.1
+
+Probe     1  TTCGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||||
+Target   26  TTCGGCTTCTCCCTCGACGCACG  48
+
+Mismatch positions: none in this selected full-length alignment
+==============================================================================
+HitID: AF195778.1 | AmpID: 86 | Amplicon size: 107 bp
+Category: 1_MISMATCH
+Full-length ungapped: YES
+Identity: 95.652% | Alignment: 23 nt | Mismatches: 1 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_4 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 6.22e-07 | Bit score: 38.2
+
+Probe     1  TTTGGCTTCTCACTCGACGCACG  23
+             |||||.|||||||||||||||||
+Target   26  TTTGGTTTCTCACTCGACGCACG  48
+
+Mismatch positions: pos6 C>T (amplicon:31)
+==============================================================================
+HitID: EF108465.1 | AmpID: 11 | Amplicon size: 107 bp
+Category: 1_MISMATCH
+Full-length ungapped: YES
+Identity: 95.652% | Alignment: 23 nt | Mismatches: 1 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_4 | Query coordinates: 1..23
+Amplicon coordinates (1-based): 26..48 | Strand on amplicon: +
+E-value: 6.22e-07 | Bit score: 38.2
+
+Probe     1  TTTGGCTTCTCACTCGACGCACG  23
+             |||||||||||.|||||||||||
+Target   26  TTTGGCTTCTCTCTCGACGCACG  48
+
+Mismatch positions: pos12 A>T (amplicon:37)
+==============================================================================
+HitID: FJ799608.1 | AmpID: 46 | Amplicon size: 107 bp
+Category: PARTIAL_ONLY
+Full-length ungapped: NO
+Identity: 100.0% | Alignment: 21 nt | Mismatches: 0 | Gap openings: 0
+Query variant: varVAMP_2_PROBE_variant_2 | Query coordinates: 3..23
+Amplicon coordinates (1-based): 28..48 | Strand on amplicon: +
+E-value: 3.98e-08 | Bit score: 42.1
+
+Probe     3  CGGCTTCTCCCTCGACGCACG  23
+             |||||||||||||||||||||
+Target   28  CGGCTTCTCCCTCGACGCACG  48
+
+Note: this is not a full-length ungapped alignment; mismatch-position interpretation is not used.

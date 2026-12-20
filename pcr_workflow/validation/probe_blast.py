@@ -179,21 +179,24 @@ def run_probe_blast(
     variants = write_probe_blast_queries(scheme, probe, query_file)
     raw_file = scheme_dir / "probe_blast_raw.tsv"
 
-    ambiguous_positions = [
-        f"{idx}:{base}"
-        for idx, base in enumerate(probe.strip().upper(), start=1)
-        if base not in {"A", "C", "G", "T"}
-    ]
+    # The reporting layer already displays the original probe and its variants.
+    # Keep preparation details for verbose diagnostics only.
+    if _run_management.VERBOSE:
+        ambiguous_positions = [
+            f"{idx}:{base}"
+            for idx, base in enumerate(probe.strip().upper(), start=1)
+            if base not in {"A", "C", "G", "T"}
+        ]
 
-    section(f"Probe BLAST — {scheme}")
-    print(f"Original probe    : {probe}")
-    print(f"Length            : {len(probe.strip())} nt")
-    print(
-        "IUPAC ambiguity   : "
-        + (", ".join(ambiguous_positions) if ambiguous_positions else "none")
-    )
-    print(f"Concrete variants : {len(variants)}")
-    print(f"Target amplicons  : {len(valid_rows)}")
+        section(f"Probe BLAST preparation — {scheme}")
+        print(f"Original probe       : {probe}")
+        print(f"Length               : {len(probe.strip())} nt")
+        print(
+            "IUPAC ambiguity      : "
+            + (", ".join(ambiguous_positions) if ambiguous_positions else "none")
+        )
+        print(f"Concrete variants    : {len(variants)}")
+        print(f"Retained PCR products: {len(valid_rows)}")
 
     if not valid_rows:
         if valid_amplicons_fasta.stat().st_size != 0:
@@ -202,7 +205,7 @@ def run_probe_blast(
                 "is not empty. Check for mismatched assay input files."
             )
         raw_file.write_text("", encoding="utf-8")
-        print("BLAST              : skipped (no retained PCR amplicons)")
+        print(f"Probe BLAST {scheme}: skipped (no retained PCR products)")
         return raw_file, query_file, len(variants)
 
     _verify_subject_amplicons(valid_amplicons_fasta, valid_rows, scheme)

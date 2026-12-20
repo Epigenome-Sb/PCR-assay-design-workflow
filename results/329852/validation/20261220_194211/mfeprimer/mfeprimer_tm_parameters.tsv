@@ -1,0 +1,3 @@
+scheme	mode	varvamp_left_mean_tm_c	varvamp_right_mean_tm_c	varvamp_pair_mean_tm_c	tm_margin_c	effective_mfeprimer_tm_cutoff_c	min_size_bp	max_size_bp	expected_amplicon_size_bp	size_margin_percent	size_margin_min_bp	size_margin_max_bp	size_reference_source
+varVAMP_0	defaults					30	0	2000					
+varVAMP_1	defaults					30	0	2000					

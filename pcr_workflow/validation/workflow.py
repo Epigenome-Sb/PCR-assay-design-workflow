@@ -48,7 +48,7 @@ from .run_management import (
 )
 
 
-def parse_cli() -> argparse.Namespace:
+def parse_cli(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description=(
             "Mode-aware in silico validation of VarVAMP SINGLE, QPCR or TILED "
@@ -112,12 +112,169 @@ def parse_cli() -> argparse.Namespace:
         action="store_true",
         help="Show external commands and detailed paths in the terminal.",
     )
-    return parser.parse_args()
+    tiled = parser.add_mutually_exclusive_group()
+    tiled.add_argument(
+        "--tiled-individual", dest="tiled_individual", action="store_true",
+        help="Generate the individual TILED report (enabled by default for TILED runs).",
+    )
+    tiled.add_argument(
+        "--skip-tiled-individual", dest="tiled_individual", action="store_false",
+        help="Stop after the historical primer-pair validation; defer the individual report.",
+    )
+    parser.set_defaults(tiled_individual=None)
+    parser.add_argument(
+        "--tiled-individual-images", action="store_true",
+        help="Also export individual genome map images; implies --tiled-individual.",
+    )
+    parser.add_argument(
+        "--tiled-postprocess-run", type=Path, default=None,
+        help="Postprocess an existing completed TILED validation; do not rerun PCR validation.",
+    )
+    cli = parser.parse_args(argv)
+    if cli.tiled_individual_images:
+        if cli.tiled_individual is False:
+            parser.error("--tiled-individual-images conflicts with --skip-tiled-individual")
+        cli.tiled_individual = True
+    if cli.tiled_postprocess_run is not None:
+        if cli.tiled_individual is False or any(
+            value is not None for value in (
+                cli.design_manifest, cli.validation_db, cli.run_id,
+                cli.workdir, cli.results, cli.threads,
+            )
+        ):
+            parser.error("--tiled-postprocess-run is only for existing validation results")
+    return cli
 
 
-def main() -> int:
-    cli = parse_cli()
+def run_tiled_individual_postprocessing(
+    validation_run: Path, *, individual_images: bool = False,
+) -> dict[str, Path]:
+    """Orchestrate the existing individual predicted-product audit and reports.
+
+    No new PCR search or design is performed here. The source manifest is
+    finalized before these steps and is never rewritten afterward. Completed
+    intermediate artifacts are reused only through the existing readers.
+    """
+    from .run_management import sha256_file
+    from .tiled_mapping import run_individual_alignment
+    from .tiled_visualization import load_individual_alignment, run_tiled_visualization
+    from .reporting import (
+        format_tiled_pcr_recovery,
+        read_tiled_pcr_recovery,
+        write_tiled_individual_report,
+    )
+
+    run = validation_run.expanduser().resolve()
+    manifest = run / "validation_manifest.json"
+    original_hash = sha256_file(manifest)
+    metadata = json.loads(manifest.read_text(encoding="utf-8"))
+    if not isinstance(metadata, dict):
+        raise ValueError("Invalid validation manifest.")
+    parent = metadata.get("parent_design")
+    if not isinstance(parent, dict) or str(parent.get("mode", "")).lower() != "tiled":
+        raise ValueError("Individual postprocessing requires a completed TILED validation.")
+    selected = metadata.get("selected_assays")
+    if (not isinstance(selected, list) or not selected
+            or not all(isinstance(name, str) and name for name in selected)
+            or len(selected) != len(set(selected))):
+        raise ValueError("Invalid selected assays in the validation manifest.")
+
+    alignment_dir = run / "tiled_individual_alignment"
+    visualization_dir = run / "tiled_individual_visualization"
+    report_dir = run / "tiled_individual_reporting"
+    if report_dir.exists():
+        raise FileExistsError(
+            f"Individual report directory already exists: {report_dir}. "
+            "No existing report will be overwritten."
+        )
+    if visualization_dir.exists() and individual_images:
+        if not (visualization_dir / "individual_genomes").is_dir():
+            raise FileExistsError(
+                "Existing visualization has no individual image directory. "
+                "Use the standalone visualization command with a fresh --output-dir."
+            )
+
+    print("\nTILED post-validation — individual predicted products")
+    print("====================================================")
+    print("Common design reference / consensus: NOT USED")
+    # Report the original PCR results first, even if no products can later be
+    # assigned unique coordinates. No new prediction or filtering is done.
+    recovery, recovery_hashes = read_tiled_pcr_recovery(run)
+    if recovery_hashes.get(manifest) != original_hash:
+        raise RuntimeError("Validation manifest changed during PCR recovery.")
+    print("\n" + "\n".join(format_tiled_pcr_recovery(recovery)))
+    print("\nIndividual genome mapping and PDF")
+    print("---------------------------------")
+    if alignment_dir.exists():
+        print("Individual alignment artifacts: checking existing output")
+        load_individual_alignment(alignment_dir, selected, manifest)
+    else:
+        run_individual_alignment(run, compact=True)
+
+    if visualization_dir.exists():
+        print("Individual visualization artifacts: reuse subject to report verification")
+        if not (visualization_dir / "tiled_visualization_summary.json").is_file():
+            raise FileNotFoundError(
+                f"Incomplete existing visualization: {visualization_dir}. "
+                "Keep the original files and use a fresh standalone output directory."
+            )
+    else:
+        run_tiled_visualization(
+            run, individual_only=True, individual_images=individual_images,
+        )
+
+    if sha256_file(manifest) != original_hash:
+        raise RuntimeError("Validation manifest changed during postprocessing.")
+    if any(sha256_file(path) != digest for path, digest in recovery_hashes.items()):
+        raise RuntimeError("The displayed PCR recovery inputs changed during postprocessing.")
+
+    # The reporter checks the alignment tables and visualization provenance.
+    reports = write_tiled_individual_report(
+        run, individual_dir=alignment_dir, visualization_dir=visualization_dir,
+        show_recovery=False,
+    )
+    if sha256_file(manifest) != original_hash:
+        raise RuntimeError("Validation manifest changed during reporting.")
+
+    print("\nTILED post-validation completed")
+    print(f"Genome summary  : {compact_path(reports['genome_summary'])}")
+    print(f"Recovery profiles: {compact_path(reports['recovery_profiles'])}")
+    print(f"Individual maps : {compact_path(visualization_dir / 'individual_genome_mapping.pdf')}")
+    print(f"Final report    : {compact_path(reports['report'])}")
+    print("Multiplex QC and experimental sequencing: not assessed by these steps.")
+    return reports
+
+
+def _run_requested_tiled_postprocessing(
+    validation_run: Path, *, individual_images: bool,
+) -> int:
+    try:
+        run_tiled_individual_postprocessing(
+            validation_run, individual_images=individual_images,
+        )
+    except (OSError, ValueError, RuntimeError, KeyError, TypeError, ImportError,
+            KeyboardInterrupt) as error:
+        message = (
+            "Post-validation processing did not complete. The original "
+            f"validation and existing output files are preserved. Detail: {error}"
+        )
+        print(f"\nERROR: {message}", file=sys.stderr)
+        log_line(message)
+        return 1
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    cli = parse_cli(argv)
     _run_management.VERBOSE = bool(cli.verbose)
+
+    if cli.tiled_postprocess_run is not None:
+        # No design selection, database preparation, indexing or PCR validation.
+        # Do not reuse the logger from a preceding run in the same process.
+        _run_management.VALIDATION_LOG = None
+        return _run_requested_tiled_postprocessing(
+            cli.tiled_postprocess_run, individual_images=cli.tiled_individual_images,
+        )
 
     try:
         cpu_threads = available_cpu_threads()
@@ -144,6 +301,9 @@ def main() -> int:
             project_name,
             design_run_id,
         ) = choose_design_run(cli.design_manifest)
+
+        if assay_mode != "tiled" and cli.tiled_individual is True:
+            raise ValueError("--tiled-individual is only applicable to TILED designs.")
 
         run_id, workdir, results_dir = resolve_validation_run_directories(
             cli,
@@ -443,11 +603,15 @@ def main() -> int:
         if assay_metadata:
             print("Design metadata   : original varVAMP primer Tm retained for each assay")
             print("Expected locus    : role-based TARGET; genomic locus not yet verified")
+        tiled_individual_requested = False
         if assay_mode == "tiled":
+            tiled_individual_requested = cli.tiled_individual is not False
             print(
-                "TILED analyses    : individual pair QC in Workflow 02; "
-                "mapping and multiplex modules run separately until integrated"
+                "TILED postprocessing: "
+                + ("PCR recovery profiles, compact individual mapping, PDF and report"
+                   if tiled_individual_requested else "not requested")
             )
+            print("TILED multiplex QC: separate optional analysis")
 
         if not ask_yes_no("Run validation now?"):
             print("Validation cancelled.")
@@ -535,6 +699,19 @@ def main() -> int:
                 "mfeprimer_tm_parameters"
             ] = portable_project_path(Path(tm_parameters_file))
 
+        if assay_mode == "tiled":
+            # Record the plan BEFORE hashing the source manifest. This is not
+            # a completion flag: the separate report proves postprocessing ran.
+            manifest_data["tiled_individual_postprocessing"] = {
+                "requested": tiled_individual_requested,
+                "individual_images_requested": cli.tiled_individual_images,
+                "new_alignment_layout": "compact",
+                "status": "SEPARATE_POST_VALIDATION_STAGE",
+                "report_directory": portable_project_path(
+                    results_dir / "tiled_individual_reporting"
+                ),
+            }
+
         validation_manifest.write_text(
             json.dumps(manifest_data, indent=2) + "\n", encoding="utf-8"
         )
@@ -542,6 +719,15 @@ def main() -> int:
         print(f"Validation manifest : {compact_path(validation_manifest)}")
         print(f"Permanent results   : {compact_path(results_dir)}")
         print(f"Working files       : {compact_path(workdir)}")
+        if assay_mode == "tiled" and tiled_individual_requested:
+            return _run_requested_tiled_postprocessing(
+                results_dir, individual_images=cli.tiled_individual_images,
+            )
+        if assay_mode == "tiled":
+            print(
+                "Individual postprocessing can be started later with "
+                "--tiled-postprocess-run and this completed validation directory."
+            )
         return 0
 
     except (

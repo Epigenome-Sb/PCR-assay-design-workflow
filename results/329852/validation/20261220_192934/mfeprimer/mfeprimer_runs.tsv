@@ -1,0 +1,4 @@
+scheme	primer_pair_fasta	target_database	mfeprimer_result
+varVAMP_0	work/329852/validation/20261220_192934/assay_inputs/primer_pairs/varVAMP_0_primers.fasta	work/329852/validation/20261220_192934/database/mfeprimer/329852_fixed.fasta	results/329852/validation/20261220_192934/mfeprimer/varVAMP_0/varVAMP_0
+varVAMP_1	work/329852/validation/20261220_192934/assay_inputs/primer_pairs/varVAMP_1_primers.fasta	work/329852/validation/20261220_192934/database/mfeprimer/329852_fixed.fasta	results/329852/validation/20261220_192934/mfeprimer/varVAMP_1/varVAMP_1
+varVAMP_2	work/329852/validation/20261220_192934/assay_inputs/primer_pairs/varVAMP_2_primers.fasta	work/329852/validation/20261220_192934/database/mfeprimer/329852_fixed.fasta	results/329852/validation/20261220_192934/mfeprimer/varVAMP_2/varVAMP_2

@@ -1,7 +1,12 @@
 
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Aymane Faham
-"""BLAST probe-hit classification, visual alignments and mismatch locations."""
+"""BLAST probe-hit classification, visual alignments and mismatch locations.
+
+Report coordinates are local to the extracted PCR product. Human-readable
+reports distinguish retained products from unique HitIDs; TSV schemas and
+the existing classification rules remain unchanged.
+"""
 
 from __future__ import annotations
 
@@ -157,12 +162,14 @@ def format_probe_blast_alignment_block(
         "=" * 78,
         f"HitID: {hit_id} | AmpID: {amp_id} | Amplicon size: {amp_size} bp",
         f"Category: {category}",
+        f"Full-length ungapped: {row['FullLengthUngapped']}",
     ]
 
     if category == "NO_HIT":
         lines.extend(
             [
                 "No BLAST HSP was reported under the selected search parameters.",
+                "The PCR product was retained; NO_HIT describes only the probe search.",
                 "",
             ]
         )
@@ -189,8 +196,8 @@ def format_probe_blast_alignment_block(
                 f"Query coordinates: {row['QueryStart']}..{row['QueryEnd']}"
             ),
             (
-                f"Subject coordinates: {sstart}..{send} | "
-                f"Subject strand: {strand}"
+                f"Amplicon coordinates (1-based): {sstart}..{send} | "
+                f"Strand on amplicon: {strand}"
             ),
             f"E-value: {row['Evalue']} | Bit score: {row['BitScore']}",
             "",
@@ -214,7 +221,7 @@ def format_probe_blast_alignment_block(
             )
             lines.extend(["", f"Mismatch positions: {mismatch_text}"])
         else:
-            lines.extend(["", "Mismatch positions: none"])
+            lines.extend(["", "Mismatch positions: none in this selected full-length alignment"])
     else:
         lines.extend(
             [
@@ -268,23 +275,35 @@ def write_probe_blast_alignment_reports(
     mismatch_amplicon_file = scheme_dir / "probe_blast_mismatch_positions_by_amplicon.tsv"
 
     coordinate_note = (
-        "SubjectCoordinate values refer to the extracted MFEprimer amplicon, "
-        "not the full validation genome.\n"
+        "Coordinates are 1-based: ProbePosition refers to the concrete query; "
+        "SubjectCoordinate refers to the extracted MFEprimer amplicon, not the validation genome.\n"
+        "On the reverse strand, TargetBase is in BLAST's aligned orientation.\n"
     )
     symbol_note = (
         "Symbols: | exact character identity, . mismatch, blank = gap\n"
-        + coordinate_note + "\n"
+        + coordinate_note
+        + "Mismatch TSVs contain only selected full-length ungapped alignments; "
+        "absence of a mismatch row is not proof of an exact match.\n"
+        + "Results describe predicted sequence matches, not experimental qPCR performance.\n\n"
     )
 
-    with amplicon_report.open("w", encoding="utf-8") as handle:
-        handle.write("BLAST probe alignments — one block per retained MFEprimer amplicon\n")
+    def write_report_header(handle, title: str, rows: list[dict[str, object]], mismatch_path: Path) -> None:
+        handle.write(title + "\n")
+        handle.write(f"Alignment blocks: {len(rows)} | Unique HitIDs: {len({str(row['HitID']) for row in rows})}\n")
+        handle.write(f"Associated mismatch table: {mismatch_path.name}\n")
         handle.write(symbol_note)
+        if not rows:
+            handle.write("No retained PCR products to display.\n")
+
+    with amplicon_report.open("w", encoding="utf-8") as handle:
+        write_report_header(handle, "BLAST probe alignments — one block per retained MFEprimer amplicon",
+                            amplicon_summary, mismatch_amplicon_file)
         for row in sort_rows(amplicon_summary):
             handle.write(format_probe_blast_alignment_block(row))
 
     with hitid_report.open("w", encoding="utf-8") as handle:
-        handle.write("BLAST probe alignments — best amplicon per unique HitID\n")
-        handle.write(symbol_note)
+        write_report_header(handle, "BLAST probe alignments — best amplicon per unique HitID",
+                            hitid_summary, mismatch_file)
         for row in sort_rows(hitid_summary):
             handle.write(format_probe_blast_alignment_block(row))
 

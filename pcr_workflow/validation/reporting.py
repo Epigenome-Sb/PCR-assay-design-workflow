@@ -5,7 +5,9 @@
 SINGLE/TILED: report per-assay PCR products and their distance from the
 varVAMP design size. This does not establish locus-specific amplification.
 QPCR: optionally check original varVAMP probes on retained PCR products.
-TILED multiplex QC and genomic breadth require separate implementations.
+TILED: a separate read-only report summarizes completed individual alignments
+from either the historical tables or the compact product TSV/BED/JSON layout.
+Multiplex QC and experimental sequencing are not inferred from that report.
 """
 
 from __future__ import annotations
@@ -540,6 +542,8 @@ def run_mfeprimer_pairs(
 
     All legacy positional parameters and output names remain compatible with
     workflow.py/run_management.py. No TILED multiplex or breadth is implied.
+    Run the separate individual report only after the manifest and alignment
+    artifacts have been written.
     """
     if assay_mode not in {"single", "qpcr", "tiled"}:
         raise ValueError(f"Unknown assay mode {assay_mode!r}.")
@@ -696,8 +700,13 @@ def run_mfeprimer_pairs(
     print("TARGET       : LEFT×RIGHT / RIGHT×LEFT of the selected scheme")
     print("SELF_PRIMING : LEFT×LEFT / RIGHT×RIGHT")
     print("CROSS_SCHEME / OTHER: never counted as selected-assay coverage")
+    analysis_label = (
+        "coverage and probe analysis"
+        if assay_mode == "qpcr"
+        else "coverage analysis"
+    )
     exclude_self_priming = ask_yes_no(
-        "Apply the TARGET-only filter before coverage and probe analysis?"
+        f"Apply the TARGET-only filter before {analysis_label}?"
     )
     if not exclude_self_priming:
         print(
@@ -806,6 +815,7 @@ def run_mfeprimer_pairs(
                 print("Probe validation skipped by user.")
 
         if probe_validation_enabled:
+            show_probe_details = _run_management.VERBOSE or len(selected_schemes) == 1
             for scheme in eligible:
                 progress(f"Probe BLAST {scheme}", "RUN")
                 probe_scheme_dir = probe_results_dir / scheme
@@ -816,7 +826,7 @@ def run_mfeprimer_pairs(
                     list(analyses[scheme]["valid_rows"]),
                     probe_scheme_dir, total_target_sequences, threads,
                 )
-                if _run_management.VERBOSE:
+                if show_probe_details:
                     blast_analysis = analyse_probe_with_blast(*call_args)
                 else:
                     with redirect_stdout(StringIO()):
@@ -824,13 +834,16 @@ def run_mfeprimer_pairs(
                 probe_results[scheme] = blast_analysis
                 progress(f"Probe BLAST {scheme}", "OK")
 
-            for scheme in eligible:
-                print_probe_variant_amplicon_table(
-                    scheme,
-                    schemes[scheme]["PROBE"],
-                    Path(probe_results[scheme]["variant_statistics_file"]),
-                    int(analyses[scheme]["valid_target_amplicons"]),
-                )
+            if show_probe_details:
+                for scheme in eligible:
+                    print_probe_variant_amplicon_table(
+                        scheme,
+                        schemes[scheme]["PROBE"],
+                        Path(probe_results[scheme]["variant_statistics_file"]),
+                        int(analyses[scheme]["valid_target_amplicons"]),
+                    )
+            else:
+                print("Per-assay probe and variant details: saved in files; use --verbose for terminal display.")
 
             print("\nBest probe result across all concrete variants")
             print("----------------------------------------------")
@@ -841,6 +854,9 @@ def run_mfeprimer_pairs(
             print("-" * 58)
             probe_positive_assays = 0
             for scheme in selected_schemes:
+                if scheme not in eligible:
+                    print(f"{scheme:<16} {0:>6} {'N/A':>7} {'N/A':>7} {'N/A':>7} {'N/A':>10}")
+                    continue
                 result = probe_results[scheme]
                 positive = int(result["pcr_positive_hitids"])
                 exact = int(result["exact_0"])
@@ -856,6 +872,8 @@ def run_mfeprimer_pairs(
                 "\nThe probe columns count unique HitIDs; they do not "
                 "double-count multiple amplicons from the same genome."
             )
+            if len(eligible) < len(selected_schemes):
+                print("N/A = no retained PCR products for probe assessment.")
             if len(selected_schemes) > 1:
                 print(
                     "Assays with >=1 full-length probe site: "
@@ -896,6 +914,9 @@ def run_mfeprimer_pairs(
             "PCR = selected-class positive HitIDs. Probe columns require "
             "PCR positivity plus the stated probe alignment criterion."
         )
+        if len(eligible) < len(selected_schemes):
+            print("Zero joint PCR/probe recovery for assays without retained products "
+                  "does not mean their probes were independently assessed.")
     else:
         print(f"{'Scheme':<20} {'PCR coverage':>14} {'PCR+ HitIDs':>12}")
         print("-" * 50)
@@ -909,8 +930,9 @@ def run_mfeprimer_pairs(
 
     if assay_mode == "tiled":
         print(
-            "\nTILED status: individual assay QC only. Multiplex pool "
-            "interactions and genome-wide breadth are NOT yet calculated."
+            "\nTILED status: individual assay QC completed. Individual alignment "
+            "and its reporting are separate post-validation stages. "
+            "Multiplex pool interactions and sequencing-read breadth are not assessed here."
         )
         if len(selected_schemes) < len(schemes):
             print(
@@ -954,3 +976,597 @@ def run_mfeprimer_pairs(
         "tiled_multiplex_executed": False,
         "tiled_genomic_breadth_executed": False,
     }
+
+
+def build_tiled_pcr_recovery(
+    genome_lengths: dict[str, int],
+    selected: list[str],
+    products_by_scheme: dict[str, list[dict[str, object]]],
+) -> dict[str, object]:
+    """Count existing TARGET products, independently of alignment outcome.
+
+    Every selected assay must have a completed product table (an empty table
+    is valid). All retained FASTA IDs are present, including zero-product IDs.
+    """
+    from collections import Counter
+
+    if (not genome_lengths or any(not key or length <= 0 for key, length in genome_lengths.items())
+            or not selected or len(set(selected)) != len(selected)
+            or set(products_by_scheme) != set(selected)):
+        raise ValueError("Incomplete genome or assay inputs for PCR recovery.")
+
+    predicted = Counter()
+    raw_targets = Counter()
+    retained = Counter()
+    for scheme in selected:
+        seen: set[int] = set()
+        for row in products_by_scheme[scheme]:
+            hitid = str(row["HitID"])
+            amp_id = int(row["AmpID"])
+            product_class = row["ProductClass"]
+            size_pass = row["SizePass"]
+            eligible = row["CoverageEligible"]
+            if (hitid not in genome_lengths or amp_id < 1 or amp_id in seen
+                    or product_class not in {"TARGET", "SELF_PRIMING", "CROSS_SCHEME", "OTHER"}
+                    or size_pass not in {"YES", "NO"} or eligible not in {"YES", "NO"}):
+                raise ValueError(f"Invalid PCR product in {scheme}: Amp_{amp_id}, {hitid}")
+            seen.add(amp_id)
+            if (eligible == "YES" and (
+                    size_pass != "YES" or product_class not in {"TARGET", "SELF_PRIMING"})):
+                raise ValueError(f"Inconsistent product eligibility in {scheme}: Amp_{amp_id}")
+            if product_class == "TARGET" and size_pass != eligible:
+                raise ValueError(f"Inconsistent TARGET filtering in {scheme}: Amp_{amp_id}")
+            key = (hitid, scheme)
+            predicted[key] += 1
+            raw_targets[key] += int(product_class == "TARGET")
+            retained[key] += int(product_class == "TARGET" and eligible == "YES")
+
+    genomes: dict[str, dict[str, object]] = {}
+    profiles: Counter = Counter()
+    distribution: Counter = Counter()
+    n = len(genome_lengths)
+    k = len(selected)
+    for hitid, length in genome_lengths.items():
+        counts = [retained[(hitid, scheme)] for scheme in selected]
+        raw = sum(raw_targets[(hitid, scheme)] for scheme in selected)
+        profile = "".join("V" if count else "X" for count in counts)
+        positive = profile.count("V")
+        profiles[profile] += 1
+        distribution[positive] += 1
+        genomes[hitid] = {
+            "length_bp": length,
+            "retained_by_assay": counts,
+            "predicted_products": sum(predicted[(hitid, scheme)] for scheme in selected),
+            "predicted_target_products": raw,
+            "retained_target_products": sum(counts),
+            "excluded_target_products": raw - sum(counts),
+            "positive_assays": positive,
+            "multiple_product_assays": sum(count > 1 for count in counts),
+            "profile": profile,
+        }
+
+    per_assay = []
+    for scheme in selected:
+        keys = [(hitid, scheme) for hitid in genome_lengths]
+        positive = sum(retained[key] > 0 for key in keys)
+        per_assay.append({
+            "scheme": scheme,
+            "predicted_products": sum(predicted[key] for key in keys),
+            "predicted_target_products": sum(raw_targets[key] for key in keys),
+            "retained_target_products": sum(retained[key] for key in keys),
+            "positive_genomes": positive,
+            "recovery_percent": round(100 * positive / n, 4),
+        })
+    return {
+        "selected_assays": list(selected),
+        "validation_sequences": n,
+        "genomes": genomes,
+        "per_assay": per_assay,
+        "profiles": [
+            {"profile": profile, "positive_assays": profile.count("V"),
+             "genome_count": count, "percentage": round(100 * count / n, 4)}
+            for profile, count in sorted(profiles.items(), key=lambda item: (
+                -item[0].count("V"), item[0]
+            ))
+        ],
+        "distribution": [
+            {"positive_assays": positive, "genome_count": distribution[positive],
+             "percentage": round(100 * distribution[positive] / n, 4)}
+            for positive in range(k, -1, -1)
+        ],
+    }
+
+
+def read_tiled_pcr_recovery(
+    validation_run: Path,
+) -> tuple[dict[str, object], dict[Path, str]]:
+    """Read only the existing PCR product tables and original FASTA metadata."""
+    import json
+
+    from .fasta import read_fasta
+    from .run_management import sha256_file
+
+    run = validation_run.expanduser().resolve()
+    manifest_path = run / "validation_manifest.json"
+    hashes = {manifest_path: sha256_file(manifest_path)}
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if not isinstance(manifest, dict):
+        raise ValueError("Invalid validation manifest.")
+    parent = manifest.get("parent_design")
+    selected = manifest.get("selected_assays")
+    if not isinstance(parent, dict) or str(parent.get("mode", "")).lower() != "tiled":
+        raise ValueError("PCR recovery reporting requires a TILED run.")
+    if (not isinstance(selected, list) or not selected
+            or not all(isinstance(s, str) and s not in {"", ".", ".."} and Path(s).name == s
+                       for s in selected)
+            or len(set(selected)) != len(selected)):
+        raise ValueError("Invalid selected assays in validation manifest.")
+    database = manifest.get("validation_database")
+    if not isinstance(database, dict):
+        raise ValueError("Validation database metadata missing.")
+    raw_path = database.get("retained_fasta_permanent") or database.get("retained_fasta")
+    if not isinstance(raw_path, str) or not raw_path:
+        raise ValueError("Retained FASTA path missing.")
+    fasta = Path(raw_path).expanduser().resolve()
+    hashes[fasta] = sha256_file(fasta)
+    expected = database.get("retained_fasta_permanent_sha256") or database.get("retained_sha256")
+    if expected is not None and expected != hashes[fasta]:
+        raise ValueError("Retained FASTA differs from validation manifest.")
+    genome_lengths = {hitid: len(seq) for hitid, seq in read_fasta(fasta)}
+    if manifest.get("coverage_denominator_sequences", len(genome_lengths)) != len(genome_lengths):
+        raise ValueError("PCR recovery count differs from validation denominator.")
+
+    required = {"AmpID", "HitID", "ProductClass", "SizePass", "CoverageEligible"}
+    products_by_scheme = {}
+    for scheme in selected:
+        path = run / "mfeprimer" / scheme / "amplicons_all.tsv"
+        hashes[path] = sha256_file(path)
+        with path.open(encoding="utf-8-sig", newline="") as handle:
+            reader = csv.DictReader(handle, delimiter="\t")
+            columns = reader.fieldnames or []
+            if len(columns) != len(set(columns)) or not required.issubset(columns):
+                raise ValueError(f"Invalid PCR product table schema: {path}")
+            products_by_scheme[scheme] = list(reader)
+    recovery = build_tiled_pcr_recovery(genome_lengths, selected, products_by_scheme)
+    if any(sha256_file(path) != digest for path, digest in hashes.items()):
+        raise RuntimeError("PCR recovery inputs changed during reading.")
+    return recovery, hashes
+
+
+def format_tiled_pcr_recovery(recovery: dict[str, object]) -> list[str]:
+    """Compact bounded terminal presentation; tables retain all profiles."""
+    selected = recovery["selected_assays"]
+    k = len(selected)
+    n = recovery["validation_sequences"]
+    lines = [
+        "A. Individual in silico PCR — TARGET recovery",
+        "-" * 66,
+        f"{'Scheme':<16} {'Predicted':>10} {'TARGET':>8} {'Retained':>9} {'PCR+':>7} {'Recovery':>10}",
+        "-" * 66,
+    ]
+    for row in recovery["per_assay"]:
+        lines.append(
+            f"{row['scheme']:<16} {row['predicted_products']:>10} "
+            f"{row['predicted_target_products']:>8} {row['retained_target_products']:>9} "
+            f"{row['positive_genomes']:>7} {row['recovery_percent']:>9.2f}%"
+        )
+    lines.extend(["", "B. PCR recovery profiles (all validation genomes)", "-" * 66])
+    compact = k > 8
+    if compact:
+        lines.append(f"{'Profile':<24} {'Genomes':>10} {'Percentage':>12}")
+        lines.append("Profile positions follow the selected assay order in the report.")
+    else:
+        lines.append(", ".join(f"PCR{i}={s}" for i, s in enumerate(selected, 1)))
+        lines.append("  ".join(f"PCR{i}" for i in range(1, k + 1))
+                     + f"  {'Genomes':>10} {'Percentage':>12}")
+    lines.append("-" * 66)
+    visible = recovery["profiles"][:20]
+    for row in visible:
+        profile = row["profile"]
+        if compact:
+            displayed = profile if len(profile) <= 24 else profile[:21] + "..."
+            prefix = f"{displayed:<24}"
+        else:
+            prefix = "  ".join(f"{symbol:^4}" for symbol in profile)
+        lines.append(f"{prefix}  {row['genome_count']:>10} {row['percentage']:>11.2f}%")
+    omitted = recovery["profiles"][20:]
+    if omitted:
+        count = sum(row["genome_count"] for row in omitted)
+        lines.append(f"... {len(omitted)} additional profiles ({count} genomes); the final TSV/JSON contains all profiles.")
+    lines.extend([
+        f"TOTAL: {n} genomes (100.00%)",
+        "V = >=1 retained TARGET product; X = no retained TARGET product.",
+        "",
+        "C. Amplicon recovery distribution",
+        "-" * 42,
+        f"{'Recovery':<12} {'Genomes':>10} {'Percentage':>12}",
+    ])
+    for row in recovery["distribution"]:
+        label = f"{row['positive_assays']}/{k}"
+        lines.append(f"{label:<12} {row['genome_count']:>10} {row['percentage']:>11.2f}%")
+    lines.append("PCR recovery is not sequence breadth or experimental PCR success.")
+    return lines
+
+
+def _write_tiled_recovery_tables(
+    directory: Path, recovery: dict[str, object], mapped_genomes: dict[str, dict[str, str]],
+) -> None:
+    """One joined genome table plus one observed profile distribution."""
+    selected = recovery["selected_assays"]
+    k = len(selected)
+    genome_rows = []
+    for hitid, row in recovery["genomes"].items():
+        mapped = mapped_genomes[hitid]
+        length = row["length_bp"]
+        assigned = int(mapped["UniqueAlignedTargetBp"])
+        state = (
+            "NO_PREDICTED_TARGET" if not row["predicted_target_products"] else
+            "NO_ELIGIBLE_TARGET" if not row["retained_target_products"] else
+            "UNIQUE_ALIGNMENT_ASSIGNED" if assigned else "NO_UNIQUE_ALIGNMENT"
+        )
+        genome_rows.append([
+            hitid, length, *row["retained_by_assay"], row["predicted_products"],
+            row["predicted_target_products"], row["retained_target_products"],
+            row["excluded_target_products"], row["positive_assays"], k,
+            f"{100 * row['positive_assays'] / k:.4f}", row["profile"],
+            row["multiple_product_assays"], mapped["UniqueCompleteQueries"],
+            mapped["UniquePartialQueries"], mapped["AmbiguousAlignments"],
+            mapped["NoAlignments"], assigned, length - assigned,
+            mapped["UniqueAlignedTargetBreadthPercent"], mapped["CompleteQueryAlignedTargetBp"],
+            mapped["CompleteQueryAlignedTargetBreadthPercent"], state,
+        ])
+    _write_tsv(directory / "genome_summary.tsv", [
+        "HitID", "SequenceLengthBp", *[f"{s}_RetainedTargets" for s in selected],
+        "PredictedProducts", "PredictedTargetProducts", "RetainedTargetProducts",
+        "ExcludedTargetProducts", "PositiveAssays", "SelectedAssays", "PCRRecoveryPercent",
+        "RecoveryProfile", "MultipleProductAssays", "UniqueCompleteQueries",
+        "UniquePartialQueries", "AmbiguousAlignments", "NoAlignments",
+        "UniqueAlignedTargetBp", "UncoveredBp", "UniqueAlignedTargetBreadthPercent",
+        "CompleteQueryAlignedTargetBp", "CompleteQueryAlignedTargetBreadthPercent", "MappingStatus",
+    ], genome_rows)
+    _write_tsv(directory / "recovery_profiles.tsv", [
+        *selected, "Profile", "PositiveAssays", "GenomeCount", "Percentage",
+    ], [
+        [*row["profile"], row["profile"], row["positive_assays"], row["genome_count"],
+         f"{row['percentage']:.4f}"]
+        for row in recovery["profiles"]
+    ])
+
+
+def write_tiled_individual_report(
+    validation_run: Path,
+    *,
+    individual_dir: Path | None = None,
+    visualization_dir: Path | None = None,
+    output_dir: Path | None = None,
+    show_recovery: bool = True,
+) -> dict[str, Path]:
+    """Summarize completed local alignment artifacts without running tools.
+
+    The original validation manifest stays unchanged: it is a provenance
+    input to individual mapping. A separate output directory records this
+    stage, and an existing report is never silently overwritten.
+    """
+    import json
+    import tempfile
+    from collections import Counter
+    from statistics import mean, median
+
+    from .run_management import sha256_file
+    from .tiled_visualization import load_individual_alignment
+
+    run = validation_run.expanduser().resolve()
+    manifest_path = run / "validation_manifest.json"
+    manifest_hash = sha256_file(manifest_path)
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if not isinstance(manifest, dict):
+        raise ValueError("Validation manifest must be a JSON object.")
+    parent = manifest.get("parent_design")
+    if not isinstance(parent, dict) or str(parent.get("mode", "")).lower() != "tiled":
+        raise ValueError("Individual alignment reporting requires a TILED run.")
+    selected = manifest.get("selected_assays")
+    if (not isinstance(selected, list) or not selected
+            or not all(isinstance(s, str) and s for s in selected)
+            or len(selected) != len(set(selected))):
+        raise ValueError("Invalid selected assays in validation manifest.")
+
+    source = (individual_dir or run / "tiled_individual_alignment").expanduser().resolve()
+    output = (output_dir or run / "tiled_individual_reporting").expanduser().resolve()
+    visual = (
+        visualization_dir or run / "tiled_individual_visualization"
+    ).expanduser().resolve()
+    if visualization_dir is None and not visual.exists():
+        combined = run / "tiled_visualization"
+        if (combined / "tiled_visualization_summary.json").is_file():
+            visual = combined.resolve()
+
+    if output == run or any(output.is_relative_to(p) for p in (source, visual)):
+        raise ValueError("Choose a report directory separate from source stages.")
+    if output.exists():
+        raise FileExistsError(f"Report already exists: {output}; use --output-dir.")
+
+    def rel(path: Path) -> str:
+        return str(path.relative_to(run)) if path.is_relative_to(run) else str(path)
+
+    alignment_summary = source / "individual_alignment_summary.json"
+    summary_hash = sha256_file(alignment_summary)
+    alignment_metadata = json.loads(alignment_summary.read_text(encoding="utf-8"))
+    if not isinstance(alignment_metadata, dict):
+        raise ValueError("Invalid individual alignment summary.")
+    hashes = {alignment_summary: summary_hash, manifest_path: manifest_hash}
+    # Legacy reports have no artifact digests in their JSON. Snapshot their
+    # materialized files before the reader validates and reconstructs them.
+    if alignment_metadata.get("schema_version") == 1:
+        for name in ("individual_alignments.tsv", "individual_genome_coverage.tsv",
+                     "individual_assay_summary.tsv", "individual_assay_matrix.tsv",
+                     "individual_mapping.bed", "individual_uncovered_regions.tsv"):
+            path = source / name
+            hashes[path] = sha256_file(path)
+    data = load_individual_alignment(source, selected, manifest_path)
+    input_paths = data.inputs
+    if data.compact:
+        # The compact reader verifies hashes before and after reading the
+        # three artifacts. Reuse its verified snapshot rather than rehashing
+        # later and accidentally certifying different content.
+        verified = data.input_sha256
+        if (not verified or verified.get(alignment_summary) != summary_hash
+                or verified.get(manifest_path) != manifest_hash
+                or set(verified) != {*input_paths, manifest_path}):
+            raise RuntimeError("Compact alignment inputs changed while loading the report.")
+        hashes.update(verified)
+    elif set(input_paths) != set(hashes) - {manifest_path}:
+        raise RuntimeError("Individual alignment layout changed while loading the report.")
+    n = len(data.genomes)
+    if "coverage_denominator_sequences" in manifest and (
+        manifest["coverage_denominator_sequences"] != n
+    ):
+        raise ValueError("Report sequence count differs from validation denominator.")
+
+    # PCR recovery is independent of alignment status. Verify the raw PCR
+    # tables against the mapped product inventory, including filtered products.
+    recovery, recovery_hashes = read_tiled_pcr_recovery(run)
+    if recovery_hashes.get(manifest_path) != manifest_hash:
+        raise RuntimeError("Validation manifest changed during PCR recovery.")
+    hashes.update(recovery_hashes)
+    mapped_products = {scheme: [] for scheme in selected}
+    for row in data.products.values():
+        mapped_products[row["Scheme"]].append(row)
+    mapped_recovery = build_tiled_pcr_recovery(
+        {hitid: int(row["SequenceLengthBp"]) for hitid, row in data.genomes.items()},
+        selected, mapped_products,
+    )
+    if recovery != mapped_recovery:
+        raise ValueError("Raw PCR recovery and mapped product inventory disagree.")
+    # The alignment stage recorded hashes of the original retained FASTA and
+    # product tables. Reject stale source files even if their counts agree.
+    recorded_hashes = {
+        Path(name).expanduser().resolve(): digest
+        for name, digest in alignment_metadata["source_sha256"].items()
+    }
+    for path, digest in recovery_hashes.items():
+        if recorded_hashes.get(path) != digest:
+            raise ValueError(f"Alignment has a stale PCR recovery input: {path}")
+
+    genomes = list(data.genomes.values())
+    total_bp = sum(int(row["SequenceLengthBp"]) for row in genomes)
+    states = Counter(row["AlignmentStatus"] for row in data.products.values())
+    status_names = (
+        "UNIQUE_COMPLETE_QUERY", "UNIQUE_PARTIAL_QUERY",
+        "AMBIGUOUS_ALIGNMENT", "NO_ALIGNMENT", "NOT_EVALUATED",
+    )
+
+    def breadth(bp_column: str) -> dict[str, int | float]:
+        spans = [int(row[bp_column]) for row in genomes]
+        percentages = [
+            100 * span / int(row["SequenceLengthBp"])
+            for span, row in zip(spans, genomes)
+        ]
+        return {
+            "covered_bp_sum": sum(spans),
+            "uncovered_bp_sum": total_bp - sum(spans),
+            "mean_sequence_breadth_percent": round(mean(percentages), 4),
+            "median_sequence_breadth_percent": round(median(percentages), 4),
+            "length_weighted_breadth_percent": round(100 * sum(spans) / total_bp, 4),
+            "sequences_with_nonzero_breadth": sum(span > 0 for span in spans),
+            "sequences_with_zero_breadth": sum(span == 0 for span in spans),
+        }
+
+    union = breadth("UniqueAlignedTargetBp")
+    complete = breadth("CompleteQueryAlignedTargetBp")
+    visualization: dict[str, object] = {"status": "NOT_AVAILABLE"}
+    visual_summary = visual / "tiled_visualization_summary.json"
+    if visual_summary.is_file() or visualization_dir is not None:
+        hashes[visual_summary] = sha256_file(visual_summary)
+        metadata = json.loads(visual_summary.read_text(encoding="utf-8"))
+        if not isinstance(metadata, dict) or metadata.get("stage") != "tiled_visualization":
+            raise ValueError("Unexpected visualization summary.")
+        if metadata.get("individual_alignment_available") is True:
+            if (metadata.get("selected_assays") != selected
+                    or metadata.get("validation_sequences") != n
+                    or metadata.get("individual_reference_consensus_used") is not False):
+                raise ValueError("Individual visualization does not match the alignment report.")
+            visual_hashes = metadata.get("source_sha256")
+            if not isinstance(visual_hashes, dict):
+                raise ValueError("Visualization source hashes are missing.")
+            # Match by unique filename and content, allowing a relocated run.
+            for path in [manifest_path, *input_paths]:
+                recorded = [
+                    digest for name, digest in visual_hashes.items()
+                    if Path(name).name == path.name
+                ]
+                if recorded != [hashes[path]]:
+                    raise ValueError(f"Visualization has a stale input: {path.name}")
+            pdf = visual / "individual_genome_mapping.pdf"
+            index = visual / "individual_genome_index.tsv"
+            hashes[pdf] = sha256_file(pdf)
+            hashes[index] = sha256_file(index)
+            visual_output_hashes = metadata.get("individual_output_sha256")
+            if data.compact or visual_output_hashes is not None:
+                expected = {path.name: hashes[path] for path in (pdf, index)}
+                if visual_output_hashes != expected:
+                    raise ValueError("Individual visualization output hash mismatch (PDF or index).")
+            visualization = {
+                "status": "AVAILABLE",
+                "summary": rel(visual_summary),
+                "genome_pdf": rel(pdf),
+                "genome_index": rel(index),
+            }
+        elif visualization_dir is not None:
+            raise ValueError("Specified visualization has no individual genome report.")
+
+    result = {
+        "schema_version": 1,
+        "stage": "tiled_individual_reporting",
+        "path_base": "validation_run",
+        "selected_assays": selected,
+        "validation_sequences": n,
+        "reference_consensus_used": False,
+        "individual_alignment_layout": "compact" if data.compact else "legacy",
+        "sequence_length_bp_sum": total_bp,
+        "predicted_products": len(data.products),
+        "eligible_target_products": sum(int(row["EligibleTargets"]) for row in genomes),
+        "pcr_recovery": {
+            key: value for key, value in recovery.items() if key != "genomes"
+        },
+        "genome_summary_tsv": rel(output / "genome_summary.tsv"),
+        "recovery_profiles_tsv": rel(output / "recovery_profiles.tsv"),
+        "mapping_assessment": (
+            "EVALUATED" if sum(int(row["EligibleTargets"]) for row in genomes)
+            else "NO_ELIGIBLE_TARGET_PRODUCTS"
+        ),
+        "alignment_status_counts": {state: states[state] for state in status_names},
+        "unique_alignment_breadth": union,
+        "complete_query_alignment_breadth": complete,
+        "multiplex_assessed_by_this_report": False,
+        "experimental_sequencing_assessed": False,
+        "individual_alignment_summary": rel(alignment_summary),
+        "individual_mapping_bed": rel(source / "individual_mapping.bed"),
+        "individual_genome_coverage": None if data.compact else rel(source / "individual_genome_coverage.tsv"),
+        "individual_assay_matrix": None if data.compact else rel(source / "individual_assay_matrix.tsv"),
+        "individual_alignment_details": rel(source / "individual_alignments.tsv"),
+        "individual_uncovered_regions": None if data.compact else rel(source / "individual_uncovered_regions.tsv"),
+        "visualization": visualization,
+        "source_sha256": {rel(path): digest for path, digest in hashes.items()},
+        "limitations": [
+            "Read-only summary of existing predicted-product alignments.",
+            "PCR recovery counts distinct selected assays with at least one retained TARGET product.",
+            "An X profile symbol means no retained TARGET product, not an experimental failure.",
+            "Zero assigned bases with no eligible products does not mean an alignment failed.",
+            "Each FASTA record has its own coordinate system; no common reference.",
+            "Coverage is the union of assigned alignment blocks within each supplied record.",
+            "Mean and median include every retained record, including zero-breadth records.",
+            "Length-weighted breadth sums covered bases and record lengths across records.",
+            "Complete-query alignment does not imply exact nucleotide identity.",
+            "Ambiguous alignments are unassigned; zero breadth is not proof of PCR failure.",
+            "Local aligned breadth is not experimental sequencing coverage or multiplex compatibility.",
+        ],
+    }
+    lines = [
+        "TILED VALIDATION — predicted-product report",
+        "=" * 66,
+        f"Validation sequences: {n}",
+        f"Selected assays: {', '.join(selected)}",
+        "Common reference / consensus: NOT USED",
+        "",
+    ]
+    if show_recovery:
+        lines.extend(format_tiled_pcr_recovery(recovery))
+        lines.append("")
+    lines.extend([
+        "D. Individual genome mapping",
+        "-" * 66,
+        f"Predicted products: {result['predicted_products']}",
+        f"Previously eligible TARGET products: {result['eligible_target_products']}",
+        f"Mapping assessment: {result['mapping_assessment']}",
+        *[f"  {state}: {states[state]}" for state in status_names],
+        "",
+        "E. Predicted-product alignment breadth",
+        "-" * 66,
+    ])
+    if result["mapping_assessment"] == "NO_ELIGIBLE_TARGET_PRODUCTS":
+        lines.append("No eligible TARGET products; zero assigned bases is NOT an alignment failure.")
+    for label, values in (
+        ("Unique alignments (complete + partial query)", union),
+        ("Unique complete-query alignments only", complete),
+    ):
+        lines.extend([
+            label,
+            f"  Summed covered bases: {values['covered_bp_sum']} / {total_bp} bp",
+            f"  Summed uncovered bases: {values['uncovered_bp_sum']} bp",
+            f"  Mean per-record breadth: {values['mean_sequence_breadth_percent']:.2f}%",
+            f"  Median per-record breadth: {values['median_sequence_breadth_percent']:.2f}%",
+            f"  Length-weighted breadth: {values['length_weighted_breadth_percent']:.2f}%",
+            f"  Records with zero assigned breadth: {values['sequences_with_zero_breadth']} / {n}",
+            "",
+        ])
+    lines.extend([
+        "F. Output files",
+        "-" * 66,
+        f"  Genome summary: {result['genome_summary_tsv']}",
+        f"  PCR recovery profiles: {result['recovery_profiles_tsv']}",
+        f"  Alignment details: {result['individual_alignment_details']}",
+        f"  Mapping BED: {result['individual_mapping_bed']}",
+        f"  Visual report: {visualization.get('genome_pdf', 'NOT AVAILABLE')}",
+        f"  Visual index: {visualization.get('genome_index', 'NOT AVAILABLE')}",
+        f"  JSON summary: {rel(output / 'tiled_individual_report.json')}",
+        "",
+        "Local alignment breadth is not experimental sequencing or multiplex QC.",
+    ])
+
+    # Publish only a complete report; preserve the original validation files.
+    if any(sha256_file(path) != digest for path, digest in hashes.items()):
+        raise RuntimeError("A report input changed during reading; no report published.")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".tiled_reporting_", dir=output.parent) as tmp:
+        stage = Path(tmp)
+        _write_tiled_recovery_tables(stage, recovery, data.genomes)
+        (stage / "tiled_individual_report.json").write_text(
+            json.dumps(result, indent=2) + "\n", encoding="utf-8"
+        )
+        if output.exists():
+            raise FileExistsError(f"Report already exists: {output}")
+        stage.rename(output)
+    print("\n".join(lines))
+    print(f"\nReport directory: {output}")
+    return {
+        # Legacy callers expect the "report" key; JSON is the final report.
+        "report": output / "tiled_individual_report.json",
+        "summary": output / "tiled_individual_report.json",
+        "genome_summary": output / "genome_summary.tsv",
+        "recovery_profiles": output / "recovery_profiles.tsv",
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Report completed individual TILED alignments.")
+    parser.add_argument("--validation-run", type=Path, required=True)
+    parser.add_argument("--individual-dir", type=Path, default=None)
+    parser.add_argument("--visualization-dir", type=Path, default=None)
+    parser.add_argument("--output-dir", type=Path, default=None)
+    parser.add_argument(
+        "--pcr-recovery-only", action="store_true",
+        help="Print PCR recovery profiles from existing PCR tables, without mapping or writing files.",
+    )
+    args = parser.parse_args(argv)
+    if args.pcr_recovery_only and any(
+        value is not None for value in (args.individual_dir, args.visualization_dir, args.output_dir)
+    ):
+        parser.error("--pcr-recovery-only is a read-only terminal report")
+    try:
+        if args.pcr_recovery_only:
+            recovery, _ = read_tiled_pcr_recovery(args.validation_run)
+            print("\n".join(format_tiled_pcr_recovery(recovery)))
+            return 0
+        write_tiled_individual_report(
+            args.validation_run, individual_dir=args.individual_dir,
+            visualization_dir=args.visualization_dir, output_dir=args.output_dir,
+        )
+    except (OSError, ValueError, RuntimeError, KeyError, TypeError) as error:
+        parser.exit(1, f"ERROR: {error}\n")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

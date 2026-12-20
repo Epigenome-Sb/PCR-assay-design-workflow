@@ -1,0 +1,5 @@
+amlicon_name	amplicon_length	primer_name	primer_name_all_primers	pool	start	stop	seq	size	gc_best	temp_best	mean_gc	mean_temp	penalty	off_target_amplicons
+varVAMP_0	1000	varVAMP_0_LEFT	LEFT_1	1	32	52	ACTTCCTGTCGAGCTAATGCC	21	52.4	60.2	52.4	60.2	1.7	n.d.
+varVAMP_0	1000	varVAMP_0_RIGHT	RIGHT_30	1	1011	1031	GAAAGGCACCTTTTCCCACAC	21	52.4	60.0	52.4	60.0	0.5	n.d.
+varVAMP_1	1035	varVAMP_1_LEFT	LEFT_66	1	1852	1872	TTCCTYGCGATCTTTCTCTCG	21	52.4	60.0	50.0	59.1	0.7	n.d.
+varVAMP_1	1035	varVAMP_1_RIGHT	RIGHT_85	1	2865	2886	GGTGCAATCTCMMTGGGACATA	22	50.0	60.3	50.0	60.3	1.6	n.d.

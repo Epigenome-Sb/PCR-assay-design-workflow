@@ -72,3 +72,31 @@ Thumbs.db
 # ============================================================
 
 /doc/
+
+# ============================================================
+# Public benchmark dataset - 329852
+# ============================================================
+
+# Design and validation FASTA
+!data/design/329852.fasta
+!data/validation/329852.fasta
+
+# ============================================================
+# Benchmark results - SINGLE / QPCR / TILED
+# ============================================================
+
+!results/329852/
+
+results/329852/**
+!results/329852/**/
+
+# Reports and visualizations
+!results/329852/**/*.tsv
+!results/329852/**/*.json
+!results/329852/**/*.txt
+!results/329852/**/*.png
+!results/329852/**/*.pdf
+!results/329852/**/*.svg
+
+# Large individual image collections
+results/329852/**/individual_genomes/

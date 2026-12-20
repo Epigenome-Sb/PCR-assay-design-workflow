@@ -39,16 +39,12 @@ def choose_sequence_length_filter(
 
     print("\n3. Sequence-length filtering")
     print("============================")
-    print(
-        f"Current database: {before_stats['sequences']} sequences; "
-        f"length range {before_stats['min_length']}-{before_stats['max_length']} nt."
-    )
 
     mode = ask_choice(
         "How should the validation database be prepared?",
         [
             "Keep all sequences.",
-            "Keep complete / nearly complete sequences using a relative-length threshold.",
+            "Filter sequences by length relative to the database maximum.",
             "Apply a custom minimum sequence length.",
         ],
     )
@@ -61,11 +57,11 @@ def choose_sequence_length_filter(
         retained_database = database
     elif mode == 2:
         print(
-            "\nNear-complete filtering is defined here by sequence length "
-            "relative to the longest sequence in this database."
+            "\nThe relative-length criterion uses the longest sequence in this database. "
+            "It does not establish genome completeness."
         )
         relative_mode = ask_choice(
-            "Near-complete length threshold",
+            "Relative sequence-length threshold",
             [
                 "Keep sequences >=90% of the maximum sequence length.",
                 "Keep sequences >=95% of the maximum sequence length.",
@@ -118,18 +114,19 @@ def choose_sequence_length_filter(
 
     print("\nSequence filtering results")
     print("--------------------------")
-    print(f"Strategy           : {strategy}")
-    print(f"Sequences before   : {before_n}")
-    print(f"Sequences retained : {after_n} ({retained_pct:.2f} %)")
-    print(f"Sequences removed  : {removed} ({removed_pct:.2f} %)")
-    print(f"Retained length    : {after_stats['min_length']}-{after_stats['max_length']} nt")
-    print(f"Mean length        : {after_stats['mean_length']:.2f} nt")
-    print(f"Median length      : {after_stats['median_length']:.2f} nt")
-    print(f"Ambiguous bases    : {after_stats['ambiguous']}")
+    print(f"Strategy             : {strategy}")
+    print(f"Source sequences     : {before_n}")
+    print(f"Sequences retained   : {after_n} ({retained_pct:.2f} %)")
+    print(f"Sequences excluded   : {removed} ({removed_pct:.2f} %)")
+    print(f"Coverage denominator : {after_n} retained sequences")
+    print(f"Retained length      : {after_stats['min_length']}-{after_stats['max_length']} nt")
+    print(f"Mean length          : {after_stats['mean_length']:.2f} nt")
+    print(f"Median length        : {after_stats['median_length']:.2f} nt")
+    print(f"Ambiguous bases      : {after_stats['ambiguous']}")
     if threshold is not None:
-        print(f"Filtered FASTA     : {compact_path(retained_database)}")
+        print(f"Retained FASTA       : {compact_path(retained_database)}")
     else:
-        print("Filtered FASTA     : not created (all sequences retained)")
+        print("Retained FASTA       : source FASTA reused (no new filtered file)")
 
     return retained_database.resolve(), strategy, after_stats
 
@@ -336,9 +333,7 @@ def format_target_database_for_mfeprimer(
     print(f"Input FASTA        : {compact_path(database)}")
     print(f"Formatted FASTA    : {compact_path(fixed_database)}")
     print(f"Sequences          : {source_stats['sequences']} -> {fixed_stats['sequences']}")
-    print("Headers preserved  : YES")
-    print("Sequences preserved: YES")
-    print("IUPAC preserved    : YES")
+    print("Headers, sequences and IUPAC symbols preserved: YES")
     print("Modification       : FASTA line wrapping only")
     print(
         "Status             : "
@@ -363,7 +358,6 @@ def index_target_database(database: Path) -> dict[str, object]:
     existing_files = mfeprimer_index_files(database)
 
     if indexed:
-        print("Existing MFEprimer index detected.")
         print("Status   : EXISTING INDEX REUSED")
         print(f"Database : {compact_path(database)}")
         print(f"Layout   : {detail}")
@@ -371,7 +365,6 @@ def index_target_database(database: Path) -> dict[str, object]:
         print("--------------------")
         for path in existing_files:
             print(f"✓ {compact_path(path)}")
-        print("\nNo re-indexing was necessary.")
         return {
             "status": "REUSED",
             "detail": detail,
@@ -399,7 +392,6 @@ def index_target_database(database: Path) -> dict[str, object]:
 
     progress("Indexing database with MFEprimer", "RUN")
     run_command(command)
-    progress("Indexing database with MFEprimer", "OK")
 
     indexed, detail = mfeprimer_index_status(database)
     generated_files = mfeprimer_index_files(database)
@@ -410,6 +402,7 @@ def index_target_database(database: Path) -> dict[str, object]:
             "could not be recognized. Check the installed MFEprimer version."
         )
 
+    progress("Indexing database with MFEprimer", "OK")
     print("\nIndexing result")
     print("---------------")
     print("Status   : INDEX CREATED SUCCESSFULLY")
@@ -420,8 +413,6 @@ def index_target_database(database: Path) -> dict[str, object]:
     print("---------------------")
     for path in generated_files:
         print(f"✓ {compact_path(path)}")
-
-    print("\nMFEprimer database is ready for validation.")
 
     return {
         "status": "CREATED",

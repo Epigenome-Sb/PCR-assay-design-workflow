@@ -415,6 +415,11 @@ def analyse_and_extract_mfeprimer_amplicons(
     stricter role-based LEFT+RIGHT metric. Neither proves the genomic locus is
     correct. A TILED breadth metric requires subsequent coordinate validation
     against *all* validation genomes, including those with zero products.
+
+    The historical ``valid_target_amplicons`` key counts all selected-class
+    products (including SELF_PRIMING when requested). The explicit
+    ``retained_target_products`` and ``unique_target_hitids`` keys distinguish
+    TARGET-only counts without changing the existing export schemas.
     """
     if total_target_sequences <= 0:
         raise ValueError("Total target sequence count must be greater than zero.")
@@ -480,12 +485,14 @@ def analyse_and_extract_mfeprimer_amplicons(
             non_target_rows.append(row)
 
     # Preserve first-occurrence order and avoid double-counting genomes.
+    if len({str(row["HitID"]) for row in all_rows}) > total_target_sequences:
+        raise ValueError("Reported distinct HitIDs exceed the validation sequence count.")
     unique_positive_hitids = list(dict.fromkeys(str(row["HitID"]) for row in valid_rows))
     target_positive_hitids = list(dict.fromkeys(str(row["HitID"]) for row in target_only_rows))
-    unique_positive_targets = len(unique_positive_hitids)
-    coverage_pct = 100.0 * unique_positive_targets / total_target_sequences
+    selected_positive_count = len(unique_positive_hitids)
+    coverage_pct = 100.0 * selected_positive_count / total_target_sequences
     target_coverage_pct = 100.0 * len(target_positive_hitids) / total_target_sequences
-    duplicate_target_products = len(valid_rows) - unique_positive_targets
+    additional_selected_products = len(valid_rows) - selected_positive_count
 
     scheme_dir.mkdir(parents=True, exist_ok=True)
     all_tsv = scheme_dir / "amplicons_all.tsv"
@@ -579,14 +586,16 @@ def analyse_and_extract_mfeprimer_amplicons(
         f"CROSS_SCHEME products: {class_counts.get('CROSS_SCHEME', 0)}",
         f"OTHER products: {class_counts.get('OTHER', 0)}",
         f"Amplicon size filter: {size_filter_text}",
-        f"Retained amplicons after filtering: {len(valid_rows)}",
-        f"Unique positive HitIDs: {unique_positive_targets}",
-        "Additional retained amplicons on already-positive HitIDs: "
-        f"{duplicate_target_products}",
+        f"Retained amplicons after filtering (selected classes): {len(valid_rows)}",
+        f"Unique positive HitIDs (selected classes): {selected_positive_count}",
+        "Additional retained products on already-positive HitIDs: "
+        f"{additional_selected_products}",
         (
             "Coverage for selected PCR product classes: "
-            f"{unique_positive_targets} / {total_target_sequences} = {coverage_pct:.2f} %"
+            f"{selected_positive_count} / {total_target_sequences} = {coverage_pct:.2f} %"
         ),
+        f"Retained TARGET products: {len(target_only_rows)}",
+        f"Unique retained TARGET HitIDs: {len(target_positive_hitids)}",
         (
             "LEFT+RIGHT-only HitID recovery: "
             f"{len(target_positive_hitids)} / {total_target_sequences} "
@@ -629,12 +638,14 @@ def analyse_and_extract_mfeprimer_amplicons(
     section(f"MFEprimer results — {scheme}")
     print(f"Validation sequences       {total_target_sequences}")
     print(f"Potential products         {len(all_rows)}")
-    print(f"Retained coverage products {len(valid_rows)}")
-    print(f"Self-priming products      {class_counts.get('SELF_PRIMING', 0)}")
-    print(f"Unique PCR-positive HitIDs {unique_positive_targets}")
-    print(f"PCR coverage               {coverage_pct:.2f} %")
+    print(f"Retained selected-class products {len(valid_rows)}")
+    print(f"Reported SELF_PRIMING products   {class_counts.get('SELF_PRIMING', 0)}")
+    print(f"Unique selected-class HitIDs     {selected_positive_count}")
+    print(f"Selected-class PCR recovery      {coverage_pct:.2f} %")
     if not exclude_self_priming:
-        print(f"LEFT+RIGHT-only recovery   {target_coverage_pct:.2f} %")
+        print(f"Retained TARGET products         {len(target_only_rows)}")
+        print(f"Unique retained TARGET HitIDs    {len(target_positive_hitids)}")
+        print(f"TARGET-only PCR recovery         {target_coverage_pct:.2f} %")
     if class_counts.get("CROSS_SCHEME", 0):
         print(f"Cross-scheme products      {class_counts['CROSS_SCHEME']}")
     if class_counts.get("OTHER", 0):
@@ -661,7 +672,7 @@ def analyse_and_extract_mfeprimer_amplicons(
         "target_products": class_counts.get("TARGET", 0),
         "self_priming_products": class_counts.get("SELF_PRIMING", 0),
         "valid_target_amplicons": len(valid_rows),
-        "unique_positive_hitids": unique_positive_targets,
+        "unique_positive_hitids": selected_positive_count,
         "coverage_pct": coverage_pct,
         "valid_tsv": valid_tsv,
         "valid_fasta": valid_fasta,
@@ -675,6 +686,8 @@ def analyse_and_extract_mfeprimer_amplicons(
         "target_only_rows": target_only_rows,
         "target_only_tsv": target_only_tsv,
         "target_positive_hitids": target_positive_hitids,
+        "retained_target_products": len(target_only_rows),
+        "unique_target_hitids": len(target_positive_hitids),
         "target_coverage_pct": target_coverage_pct,
         "binding_all_bed": binding_all_bed,
         "binding_valid_bed": binding_valid_bed,

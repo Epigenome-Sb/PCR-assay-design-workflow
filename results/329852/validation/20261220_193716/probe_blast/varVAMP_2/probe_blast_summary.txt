@@ -1,0 +1,42 @@
+BLAST probe summary — varVAMP_2
+===============================
+
+Original VarVAMP probe: TTYGGCTTCTCVCTCGACGCACG
+Probe length: 23 nt
+Concrete BLAST query variants: 6
+Raw BLAST HSPs: 1233
+
+Validation database: 150 | PCR-positive HitIDs: 139 | Retained amplicons: 139
+Records outside retained PCR products: 11 (probe not assessed)
+Probe result           Amplicons     % Amp   HitIDs    % PCR+      % DB
+-----------------------------------------------------------------------
+Exact (0 mismatch)           136    97.84%      136    97.84%    90.67%
+1 mismatch                     2     1.44%        2     1.44%     1.33%
+2 mismatches                   0     0.00%        0     0.00%     0.00%
+>=3 mismatches                 0     0.00%        0     0.00%     0.00%
+Partial/gapped only            1     0.72%        1     0.72%     0.67%
+No BLAST hit                   0     0.00%        0     0.00%     0.00%
+-----------------------------------------------------------------------
+Full-length ungapped         138    99.28%      138    99.28%    92.00%
+Full-length is a subtotal, not an additional category.
+Each HitID is counted once using its best reported probe category.
+% Amp = retained amplicons; % PCR+ = unique PCR-positive HitIDs; % DB = all validation records.
+No BLAST hit applies only to assessed retained products; it is not a PCR failure.
+
+Full-length ungapped definition:
+- query starts at 1 and ends at 23;
+- alignment length = 23 nt;
+- zero gap openings.
+
+This version reports BLAST results only.
+No probe optimization or IUPAC substitution is proposed.
+Subject coordinates refer to extracted PCR amplicons, not full genomes.
+BLAST sequence matches do not establish in-vitro probe performance.
+Raw BLAST output: results/329852/validation/20261220_193716/probe_blast/varVAMP_2/probe_blast_raw.tsv
+BLAST query FASTA: results/329852/validation/20261220_193716/probe_blast/varVAMP_2/probe_blast_queries.fasta
+Visual alignments by amplicon: /home/aymane/PCR-assay-design-workflow/results/329852/validation/20261220_193716/probe_blast/varVAMP_2/probe_blast_alignments_by_amplicon.txt
+Visual alignments by HitID: /home/aymane/PCR-assay-design-workflow/results/329852/validation/20261220_193716/probe_blast/varVAMP_2/probe_blast_alignments_by_hitid.txt
+Mismatch positions TSV: /home/aymane/PCR-assay-design-workflow/results/329852/validation/20261220_193716/probe_blast/varVAMP_2/probe_blast_mismatch_positions.tsv
+Per-variant statistics TSV: /home/aymane/PCR-assay-design-workflow/results/329852/validation/20261220_193716/probe_blast/varVAMP_2/probe_variant_statistics.tsv
+HitID x probe-variant matrix TSV: /home/aymane/PCR-assay-design-workflow/results/329852/validation/20261220_193716/probe_blast/varVAMP_2/probe_variant_hitid_matrix.tsv
+Mismatch positions by amplicon: /home/aymane/PCR-assay-design-workflow/results/329852/validation/20261220_193716/probe_blast/varVAMP_2/probe_blast_mismatch_positions_by_amplicon.tsv

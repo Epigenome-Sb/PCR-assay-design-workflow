@@ -101,7 +101,7 @@ def scheme_sort_key(name: str) -> tuple[tuple[int, str | int], ...]:
 
 
 def choose_schemes(schemes: dict[str, dict[str, str]]) -> list[str]:
-    """Select one, several, or all assays in natural numerical order."""
+    """Display assays in natural numerical order; preserve explicit selection order."""
     if not schemes:
         raise ValueError("No VarVAMP assays are available for selection.")
     for scheme, oligos in schemes.items():
@@ -114,16 +114,13 @@ def choose_schemes(schemes: dict[str, dict[str, str]]) -> list[str]:
     print("\nAssays to validate")
     print("------------------")
     for idx, scheme in enumerate(scheme_names, start=1):
-        probe_text = (
-            f" | PROBE {len(schemes[scheme]['PROBE'])} nt"
-            if "PROBE" in schemes[scheme]
-            else ""
-        )
-        print(
-            f"{idx}. {scheme}: LEFT {len(schemes[scheme]['LEFT'])} nt | "
-            f"RIGHT {len(schemes[scheme]['RIGHT'])} nt{probe_text}"
-        )
+        print(f"{idx}. {scheme}")
+        for role in ("LEFT", "PROBE", "RIGHT"):
+            if role in schemes[scheme]:
+                sequence = schemes[scheme][role]
+                print(f"   {role:<5} ({len(sequence):>2} nt): {sequence}")
     print(f"{len(scheme_names) + 1}. ALL")
+    print("Result tables follow the selected assay order. ALL selects every displayed assay.")
 
     while True:
         raw = input("Select one/multiple numbers (e.g. 1,3) or ALL: ").strip()
@@ -182,7 +179,7 @@ def choose_mfeprimer_parameters(
     if available:
         choices.append(
             "Automatic per-primer-pair varVAMP Tm and amplicon size "
-            "with independent margins (SINGLE/QPCR/TILED; one or ALL)."
+            "with independent margins (for any selected assay(s))."
         )
 
     mode = ask_choice("MFEprimer search filters", choices)
@@ -308,21 +305,21 @@ def choose_mfeprimer_parameters(
     print("\nHow to choose the margins")
     print("-------------------------")
     print(
-        "Tm margin: subtract this number from the LOWER LEFT/RIGHT mean Tm "
-        "of each pair. 10 °C is an exploratory starting value, not a PCR "
-        "annealing temperature."
+        "Tm margin is a difference in degrees, NOT an absolute Tm or a "
+        "laboratory annealing temperature. It is subtracted from the lower "
+        "LEFT/RIGHT design Tm for each selected pair."
     )
     print(
-        "Size margin: +/- this percentage around EACH expected amplicon "
-        "length. 10-20% is a focused comparison; larger values are more "
-        "permissive. It is applied AFTER the broad MFEprimer search."
+        "Size margin: comparison with each expected design length, expressed "
+        "as a percentage. This is a report annotation, not an additional "
+        "search or coverage-selection filter."
     )
     tm_margin = ask_float(
-        "Tm margin below the lower LEFT/RIGHT design Tm (°C)",
+        "Tm margin (difference in °C; not an absolute Tm)",
         0.0, 30.0, default=10.0,
     )
     size_margin_pct = ask_float(
-        "Expected amplicon SIZE margin (+/- %, post-search)",
+        "Design-size comparison margin (+/- %, annotation only)",
         0.0, 200.0, default=20.0,
     )
 
@@ -353,7 +350,7 @@ def choose_mfeprimer_parameters(
     print("------------------------------------------")
     print(
         f"{'Assay':<18} {'-t (°C)':>9} {'MFEprimer -s/-S':>22} "
-        f"{'Size acceptance band':>23}"
+        f"{'Size comparison band':>23}"
     )
     for scheme in selected:
         lo, hi = allowed_ranges[scheme]["min"], allowed_ranges[scheme]["max"]
@@ -363,7 +360,7 @@ def choose_mfeprimer_parameters(
             f"{f'{lo}-{hi} bp':>23}"
         )
     print(
-        "The size acceptance band only annotates PCR products in reports; "
+        "The size comparison band only annotates PCR products in reports; "
         "it does NOT restrict MFEprimer or remove off-target products."
     )
     print(
@@ -398,9 +395,9 @@ def choose_coverage_amplicon_filter(
     """Select optional POST-search amplicon-size filtering.
 
     A generic size filter must not be mistaken for validation of each
-    scheme's genomic locus. A varVAMP-specific per-assay filter will require
-    integration in reporting.py. No qPCR-size preset is offered for SINGLE or
-    TILED when the caller explicitly supplies assay_mode.
+    scheme's genomic locus. Unlike the automatic design-size comparison
+    band, this optional global filter affects which products are retained
+    for coverage. No qPCR-size preset is offered for SINGLE or TILED.
     """
     mode_name = assay_mode.lower()
     if mode_name not in {"single", "qpcr", "tiled"}:
@@ -414,7 +411,10 @@ def choose_coverage_amplicon_filter(
         "Do not apply an additional size filter.",
     ])
 
-    choice = ask_choice("Target-amplicon extraction filter", choices)
+    print("This optional post-search filter affects coverage selection, not genomic-locus verification.")
+    if mode_name == "tiled":
+        print("TILED V/X profiles count distinct selected assays with retained TARGET products.")
+    choice = ask_choice("Additional post-search size filter", choices)
     if mode_name == "qpcr" and choice == 1:
         return 70, 250
 

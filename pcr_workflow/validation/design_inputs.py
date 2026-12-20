@@ -636,11 +636,11 @@ def prepare_single_or_tiled_files(
             writer.writerow({"scheme": scheme, **metadata[scheme]})
 
     section("VarVAMP assay preparation")
-    print(f"Mode         : {mode.upper()}")
-    print(f"Primer pairs : {len(schemes)}")
+    print(f"Mode             : {mode.upper()}")
+    print(f"Available assays : {len(schemes)} primer pair(s)")
     if _run_management.VERBOSE:
-        print(f"Metadata     : {compact_path(metadata_file)}")
-    progress("Preparing primer-pair validation files")
+        print(f"Metadata         : {compact_path(metadata_file)}")
+    progress("Preparing validation input files")
     return schemes
 
 
@@ -725,12 +725,6 @@ def prepare_varvamp_files(
     all_primers: list[tuple[str, str]] = []
     all_probes: list[tuple[str, str]] = []
     manifest_rows: list[list[object]] = []
-    section("VarVAMP assay preparation")
-    print("Mode         : QPCR")
-    print(f"Schemes      : {len(schemes)}")
-    if _run_management.VERBOSE:
-        print(f"Oligos FASTA : {oligos_file}")
-
     for scheme in sorted(schemes):
         oligos = schemes[scheme]
         missing = [kind for kind in ("LEFT", "PROBE", "RIGHT") if kind not in oligos]
@@ -760,10 +754,6 @@ def prepare_varvamp_files(
             [scheme, oligos["LEFT"], oligos["PROBE"], oligos["RIGHT"],
              len(oligos["LEFT"]), len(oligos["PROBE"]), len(oligos["RIGHT"])]
         )
-        print(
-            f"  {scheme}: LEFT {len(oligos['LEFT'])} nt | "
-            f"PROBE {len(oligos['PROBE'])} nt | RIGHT {len(oligos['RIGHT'])} nt"
-        )
 
     write_fasta(primer_dir / "all_primers.fasta", all_primers)
     write_fasta(probe_dir / "all_probes.fasta", all_probes)
@@ -774,4 +764,13 @@ def prepare_varvamp_files(
             "left_length", "probe_length", "right_length",
         ])
         writer.writerows(manifest_rows)
+
+    # The numbered selection menu displays individual oligo lengths once.
+    section("VarVAMP assay preparation")
+    print("Mode             : QPCR")
+    print(f"Available assays : {len(schemes)} primer pair(s)")
+    print(f"Probes           : {len(all_probes)}")
+    if _run_management.VERBOSE:
+        print(f"Oligos FASTA     : {compact_path(oligos_file)}")
+    progress("Preparing validation input files")
     return schemes

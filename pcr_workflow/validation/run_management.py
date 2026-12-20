@@ -189,8 +189,9 @@ def resolve_validation_run_directories(
             if cli.results is not None
             else (Path("results") / project_name / "validation" / requested).resolve()
         )
-        if workdir == results_dir:
-            raise ValueError("Work and results directories must be different.")
+        if (workdir == results_dir or workdir.is_relative_to(results_dir)
+                or results_dir.is_relative_to(workdir)):
+            raise ValueError("Work and results directories must be separate, not nested.")
 
         for directory in (workdir, results_dir):
             if directory.exists() and (
@@ -259,7 +260,12 @@ def _permanent_retained_fasta(
     use database/retained. Older runs may only reference the input FASTA;
     retain that legacy fallback without claiming a copy was created.
     """
-    for directory_name in ("filtered", "retained"):
+    preferred = (
+        "retained" if retained_database.resolve() == source_database.resolve()
+        else "filtered"
+    )
+    fallback = "filtered" if preferred == "retained" else "retained"
+    for directory_name in (preferred, fallback):
         copy = results_dir / "database" / directory_name / retained_database.name
         if copy.is_file():
             return copy
@@ -267,6 +273,29 @@ def _permanent_retained_fasta(
     if retained_database.resolve() == source_database.resolve() and source_database.is_file():
         return source_database
     return None
+
+
+def _verified_retained_copy(
+    results_dir: Path,
+    source_database: Path,
+    retained_database: Path,
+    retained_digest: str,
+) -> tuple[Path | None, str | None, bool]:
+    """Verify the saved FASTA bytes against the retained input at publication.
+
+    A legacy no-filter input may be returned without a separate copy; record
+    that distinction rather than claiming a permanent copy was created.
+    """
+    permanent = _permanent_retained_fasta(results_dir, source_database, retained_database)
+    if permanent is None:
+        return None, None, False
+    is_copy = permanent.resolve() != retained_database.resolve()
+    digest = sha256_file(permanent) if is_copy else retained_digest
+    if digest != retained_digest:
+        raise ValueError(
+            f"Retained FASTA copy differs from the validation input: {permanent}"
+        )
+    return permanent, digest, is_copy
 
 
 def write_validation_database_summary(
@@ -280,6 +309,10 @@ def write_validation_database_summary(
     formatted_database: Path,
 ) -> None:
     """Write a compact provenance table for the validation database."""
+    retained_digest = sha256_file(retained_database)
+    permanent, permanent_digest, is_copy = _verified_retained_copy(
+        path.parent.parent, source_database, retained_database, retained_digest
+    )
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.writer(handle, delimiter="\t")
@@ -305,15 +338,16 @@ def write_validation_database_summary(
         # Additional fields make it possible to verify which exact FASTA was
         # used without altering names expected by older consumers.
         rows.extend([
-            ("retained_sha256", sha256_file(retained_database)),
+            ("retained_sha256", retained_digest),
             ("formatted_mfeprimer_sha256", sha256_file(formatted_database)),
         ])
 
-        permanent = _permanent_retained_fasta(
-            path.parent.parent, source_database, retained_database
-        )
         if permanent is not None:
-            rows.append(("retained_fasta_permanent", portable_project_path(permanent)))
+            rows.extend([
+                ("retained_fasta_permanent", portable_project_path(permanent)),
+                ("retained_fasta_permanent_sha256", permanent_digest),
+                ("retained_fasta_permanent_is_copy", "YES" if is_copy else "NO"),
+            ])
         writer.writerows(rows)
 
 
@@ -341,13 +375,20 @@ def write_validation_manifest(
     threads: int,
     run_result: dict[str, object],
 ) -> None:
-    """Write a machine-readable provenance record for Workflow 02."""
+    """Create the core validation provenance snapshot, before postprocessing.
+
+    The workflow finalizes its additional metadata before any downstream
+    stage hashes this file. Stage completion is then recorded separately.
+    """
+    if path.exists():
+        raise FileExistsError(f"Validation manifest already exists: {path}")
     index_files = [
         portable_project_path(Path(index_path))
         for index_path in index_info.get("files", [])
     ]
-    permanent_retained = _permanent_retained_fasta(
-        results_dir, source_database, retained_database
+    retained_digest = sha256_file(retained_database)
+    permanent_retained, permanent_digest, permanent_is_copy = _verified_retained_copy(
+        results_dir, source_database, retained_database, retained_digest
     )
 
     # Existing directory keys are retained. Inactive stages become null
@@ -433,7 +474,7 @@ def write_validation_manifest(
             "raw_statistics": raw_stats,
             "length_filter": length_filter_description,
             "retained_fasta": portable_project_path(retained_database),
-            "retained_sha256": sha256_file(retained_database),
+            "retained_sha256": retained_digest,
             "retained_statistics": retained_stats,
             "mfeprimer_formatted_fasta": portable_project_path(formatted_database),
             "mfeprimer_formatted_sha256": sha256_file(formatted_database),
@@ -485,28 +526,58 @@ def write_validation_manifest(
     }
 
     if permanent_retained is not None:
-        manifest["validation_database"]["retained_fasta_permanent"] = (
-            portable_project_path(permanent_retained)
-        )
+        manifest["validation_database"].update({
+            "retained_fasta_permanent": portable_project_path(permanent_retained),
+            "retained_fasta_permanent_sha256": permanent_digest,
+            "retained_fasta_permanent_is_copy": permanent_is_copy,
+        })
 
     permanent_assay_inputs = results_dir / "inputs" / "assay_sequences"
     if _has_files(permanent_assay_inputs):
         manifest["assay_sequences_dir"] = portable_project_path(permanent_assay_inputs)
 
     if assay_mode == "tiled":
-        # No multiplex or genome-wide breadth results are invented. These
-        # flags remain false until the respective stages are implemented.
+        # These legacy flags describe the core validation only. Individual
+        # postprocessing is deliberately NOT reported as completed here:
+        # its summaries record their own provenance after this file is final.
         manifest["tiled_validation"] = {
             "individual_assay_qc": True,
             "multiplex_executed": bool(run_result.get("tiled_multiplex_executed", False)),
             "genomic_breadth_executed": bool(run_result.get("tiled_genomic_breadth_executed", False)),
+            "status_scope": "CORE_VALIDATION",
+            "individual_postvalidation": {
+                "path_base": "repository_root",
+                "status_source": "SEPARATE_STAGE_SUMMARIES",
+                "expected_summary_files": {
+                    "individual_alignment": portable_project_path(
+                        results_dir / "tiled_individual_alignment" / "individual_alignment_summary.json"
+                    ),
+                    "individual_visualization": portable_project_path(
+                        results_dir / "tiled_individual_visualization" / "tiled_visualization_summary.json"
+                    ),
+                    "individual_reporting": portable_project_path(
+                        results_dir / "tiled_individual_reporting" / "tiled_individual_report.json"
+                    ),
+                },
+                "note": (
+                    "Expected locations only, not proof of completion. "
+                    "Do not rewrite the finalized validation manifest after postprocessing."
+                ),
+            },
         }
 
-    # Future reporting stages can add paths without changing this signature.
-    for key in ("tiled_mapping_results", "tiled_multiplex_results", "tiled_visualization_results"):
+    # Optional existing outputs only; preserve historical keys and schemas.
+    for key in (
+        "expected_size_results", "mfeprimer_tm_parameters",
+        "tiled_mapping_results", "tiled_multiplex_results", "tiled_visualization_results",
+    ):
         candidate = run_result.get(key)
         if candidate is not None and Path(candidate).is_file():
             manifest["summary_files"][key] = portable_project_path(Path(candidate))
 
+    payload = json.dumps(manifest, indent=2) + "\n"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    # Exclusive creation also protects against another run claiming this path
+    # between the initial check and publication.
+    with path.open("x", encoding="utf-8") as handle:
+        handle.write(payload)

@@ -1,0 +1,32 @@
+MFEprimer PCR-coverage summary — varVAMP_5
+===============================================
+
+MFEprimer report: results/329852/validation/20261220_193716/mfeprimer/varVAMP_5/varVAMP_5
+Total validation sequences: 150
+Potential amplicons parsed: 85
+TARGET products (LEFT+RIGHT or RIGHT+LEFT): 85
+SELF_PRIMING products (LEFT+LEFT or RIGHT+RIGHT): 0
+CROSS_SCHEME products: 0
+OTHER products: 0
+Amplicon size filter: none
+Retained amplicons after filtering (selected classes): 85
+Unique positive HitIDs (selected classes): 85
+Additional retained products on already-positive HitIDs: 0
+Coverage for selected PCR product classes: 85 / 150 = 56.67 %
+Retained TARGET products: 85
+Unique retained TARGET HitIDs: 85
+LEFT+RIGHT-only HitID recovery: 85 / 150 = 56.67 %
+
+Coverage-set definition:
+- TARGET only (LEFT+RIGHT / RIGHT+LEFT);
+- optional amplicon size filter passed.
+- TARGET denotes primer roles, not verification of the intended locus.
+- This coverage is per-HitID assay recovery, not genomic breadth.
+
+Binding sites (1-based inclusive positions in validation templates):
+- Validated BED intervals for all products: 85
+- Validated BED intervals for retained products: 85
+- Unavailable binding intervals: 0
+- Unreconciled binding intervals: 0
+- BED coordinates describe the template, not unmatched primer 5' tails.
+- No multi-pair or multiplex interaction has been assessed here.
