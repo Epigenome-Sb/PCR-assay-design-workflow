@@ -1,3 +1,4 @@
+
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Aymane Faham
 """BLAST probe-hit classification, visual alignments and mismatch locations."""
@@ -13,16 +14,15 @@ def classify_full_length_probe_hit(
     probe_length: int,
 ) -> tuple[bool, str]:
     """
-    Define the transparent BLAST classes used by this workflow.
+    Define transparent BLAST classes without imposing a biological PASS/FAIL.
 
-    Full-length ungapped means:
-    - alignment starts at query base 1;
-    - alignment ends at the complete probe length;
-    - aligned length equals probe length;
-    - zero gap openings.
-
-    No biological PASS/FAIL label is imposed.
+    A full-length ungapped hit spans the complete probe query, has an aligned
+    length equal to the probe length, and has no gap openings. When aligned
+    sequences are supplied, verify their lengths and absence of gap symbols.
     """
+    if probe_length <= 0:
+        raise ValueError("Probe length must be greater than zero.")
+
     full_length = (
         int(hit["qstart"]) == 1
         and int(hit["qend"]) == probe_length
@@ -30,20 +30,29 @@ def classify_full_length_probe_hit(
         and int(hit["gapopen"]) == 0
     )
 
+    # The current BLAST outfmt includes qseq/sseq. Check them when present
+    # instead of blindly trusting only the numerical HSP fields.
+    if full_length and "qseq" in hit and "sseq" in hit:
+        query = str(hit["qseq"]).upper()
+        subject = str(hit["sseq"]).upper()
+        full_length = (
+            len(query) == len(subject) == probe_length
+            and "-" not in query
+            and "-" not in subject
+        )
+
     if not full_length:
         return False, "PARTIAL_OR_GAPPED"
 
     mismatches = int(hit["mismatch"])
-
+    if mismatches < 0 or mismatches > probe_length:
+        raise ValueError("BLAST mismatch count is outside the probe length.")
     if mismatches == 0:
         return True, "0_MISMATCH"
-
     if mismatches == 1:
         return True, "1_MISMATCH"
-
     if mismatches == 2:
         return True, "2_MISMATCHES"
-
     return True, "GE3_MISMATCHES"
 
 
@@ -54,12 +63,15 @@ def build_blast_match_line(
     """
     Create a BLAST-like visual match line.
 
-    |  exact nucleotide identity
-    .  aligned non-identical bases
-       gap
+    | exact character identity, . non-identical bases, blank alignment gap.
+    An IUPAC ambiguity match is not treated as exact identity.
     """
-    symbols: list[str] = []
+    if len(query_aligned) != len(subject_aligned):
+        raise ValueError(
+            "BLAST qseq/sseq lengths differ; cannot create a reliable match line."
+        )
 
+    symbols: list[str] = []
     for query_base, subject_base in zip(
         query_aligned.upper(),
         subject_aligned.upper(),
@@ -80,8 +92,11 @@ def extract_full_length_mismatches(
     """
     Extract mismatch positions from a full-length ungapped BLAST alignment.
 
-    ProbePosition is 1-based relative to the concrete BLAST query variant.
-    SubjectCoordinate respects the BLAST subject orientation.
+    ProbePosition is 1-based in the concrete BLAST query variant.
+    SubjectCoordinate is 1-based in the EXTRACTED PCR AMPLICON supplied to
+    BLAST, not directly in the source validation genome.
+    On the reverse strand, sseq bases are reported in BLAST's aligned
+    orientation and SubjectCoordinate decreases from SubjectStart.
     """
     if str(row["FullLengthUngapped"]) != "YES":
         return []
@@ -89,27 +104,28 @@ def extract_full_length_mismatches(
     query = str(row["QueryAligned"]).upper()
     subject = str(row["SubjectAligned"]).upper()
 
-    if len(query) != len(subject):
-        return []
+    if len(query) != len(subject) or "-" in query or "-" in subject:
+        raise ValueError(
+            f"Inconsistent full-length ungapped BLAST alignment for "
+            f"AmpID={row['AmpID']}: unequal lengths or gap characters."
+        )
+    if not query:
+        raise ValueError(f"Empty full-length BLAST alignment for AmpID={row['AmpID']}.")
 
     subject_start = int(row["SubjectStart"])
     subject_end = int(row["SubjectEnd"])
-    subject_step = 1 if subject_end >= subject_start else -1
-    subject_coord = subject_start
+    if abs(subject_end - subject_start) + 1 != len(subject):
+        raise ValueError(
+            f"Inconsistent BLAST subject coordinates for AmpID={row['AmpID']}: "
+            f"{subject_start}..{subject_end} does not span {len(subject)} bases."
+        )
 
+    subject_step = 1 if subject_end >= subject_start else -1
     mismatch_rows: list[dict[str, object]] = []
 
     for probe_position, (query_base, subject_base) in enumerate(
-        zip(query, subject),
-        start=1,
+        zip(query, subject), start=1,
     ):
-        if query_base == "-" or subject_base == "-":
-            if subject_base != "-":
-                subject_coord += subject_step
-            continue
-
-        current_subject_coord = subject_coord
-
         if query_base != subject_base:
             mismatch_rows.append(
                 {
@@ -120,16 +136,10 @@ def extract_full_length_mismatches(
                     "ProbePosition": probe_position,
                     "ProbeBase": query_base,
                     "TargetBase": subject_base,
-                    "SubjectCoordinate": current_subject_coord,
-                    "SubjectStrand": (
-                        "+"
-                        if subject_step == 1
-                        else "-"
-                    ),
+                    "SubjectCoordinate": subject_start + (probe_position - 1) * subject_step,
+                    "SubjectStrand": "+" if subject_step == 1 else "-",
                 }
             )
-
-        subject_coord += subject_step
 
     return mismatch_rows
 
@@ -152,7 +162,7 @@ def format_probe_blast_alignment_block(
     if category == "NO_HIT":
         lines.extend(
             [
-                "No BLAST HSP was reported for this amplicon.",
+                "No BLAST HSP was reported under the selected search parameters.",
                 "",
             ]
         )
@@ -198,23 +208,13 @@ def format_probe_blast_alignment_block(
                 (
                     f"pos{item['ProbePosition']} "
                     f"{item['ProbeBase']}>{item['TargetBase']} "
-                    f"(target:{item['SubjectCoordinate']})"
+                    f"(amplicon:{item['SubjectCoordinate']})"
                 )
                 for item in mismatch_rows
             )
-            lines.extend(
-                [
-                    "",
-                    f"Mismatch positions: {mismatch_text}",
-                ]
-            )
+            lines.extend(["", f"Mismatch positions: {mismatch_text}"])
         else:
-            lines.extend(
-                [
-                    "",
-                    "Mismatch positions: none",
-                ]
-            )
+            lines.extend(["", "Mismatch positions: none"])
     else:
         lines.extend(
             [
@@ -235,8 +235,11 @@ def write_probe_blast_alignment_reports(
     hitid_summary: list[dict[str, object]],
     scheme_dir: Path,
 ) -> tuple[Path, Path, Path]:
-    """
-    Write human-readable alignments and a machine-readable mismatch table.
+    """Write BLAST visual alignments and machine-readable mismatch positions.
+
+    Preserve the existing three returned paths. The original mismatch TSV is
+    based on the best amplicon for each HitID; an additional TSV records one
+    selected BLAST HSP per retained amplicon for scientific traceability.
     """
     category_order = {
         "0_MISMATCH": 0,
@@ -247,16 +250,11 @@ def write_probe_blast_alignment_reports(
         "NO_HIT": 5,
     }
 
-    def sort_rows(
-        rows: list[dict[str, object]],
-    ) -> list[dict[str, object]]:
+    def sort_rows(rows: list[dict[str, object]]) -> list[dict[str, object]]:
         return sorted(
             rows,
             key=lambda row: (
-                category_order.get(
-                    str(row["BlastCategory"]),
-                    99,
-                ),
+                category_order.get(str(row["BlastCategory"]), 99),
                 str(row["HitID"]),
                 int(row["AmpID"]),
             ),
@@ -264,54 +262,31 @@ def write_probe_blast_alignment_reports(
 
     scheme_dir.mkdir(parents=True, exist_ok=True)
 
-    amplicon_report = (
-        scheme_dir / "probe_blast_alignments_by_amplicon.txt"
+    amplicon_report = scheme_dir / "probe_blast_alignments_by_amplicon.txt"
+    hitid_report = scheme_dir / "probe_blast_alignments_by_hitid.txt"
+    mismatch_file = scheme_dir / "probe_blast_mismatch_positions.tsv"
+    mismatch_amplicon_file = scheme_dir / "probe_blast_mismatch_positions_by_amplicon.tsv"
+
+    coordinate_note = (
+        "SubjectCoordinate values refer to the extracted MFEprimer amplicon, "
+        "not the full validation genome.\n"
     )
-    hitid_report = (
-        scheme_dir / "probe_blast_alignments_by_hitid.txt"
-    )
-    mismatch_file = (
-        scheme_dir / "probe_blast_mismatch_positions.tsv"
+    symbol_note = (
+        "Symbols: | exact character identity, . mismatch, blank = gap\n"
+        + coordinate_note + "\n"
     )
 
-    with amplicon_report.open(
-        "w",
-        encoding="utf-8",
-    ) as handle:
-        handle.write(
-            "BLAST probe alignments — one block per retained MFEprimer amplicon\n"
-        )
-        handle.write(
-            "Symbols: | exact identity, . mismatch, blank = gap\n\n"
-        )
-
+    with amplicon_report.open("w", encoding="utf-8") as handle:
+        handle.write("BLAST probe alignments — one block per retained MFEprimer amplicon\n")
+        handle.write(symbol_note)
         for row in sort_rows(amplicon_summary):
-            handle.write(
-                format_probe_blast_alignment_block(row)
-            )
+            handle.write(format_probe_blast_alignment_block(row))
 
-    with hitid_report.open(
-        "w",
-        encoding="utf-8",
-    ) as handle:
-        handle.write(
-            "BLAST probe alignments — best amplicon per unique HitID\n"
-        )
-        handle.write(
-            "Symbols: | exact identity, . mismatch, blank = gap\n\n"
-        )
-
+    with hitid_report.open("w", encoding="utf-8") as handle:
+        handle.write("BLAST probe alignments — best amplicon per unique HitID\n")
+        handle.write(symbol_note)
         for row in sort_rows(hitid_summary):
-            handle.write(
-                format_probe_blast_alignment_block(row)
-            )
-
-    mismatch_rows: list[dict[str, object]] = []
-
-    for row in hitid_summary:
-        mismatch_rows.extend(
-            extract_full_length_mismatches(row)
-        )
+            handle.write(format_probe_blast_alignment_block(row))
 
     mismatch_columns = [
         "AmpID",
@@ -325,21 +300,18 @@ def write_probe_blast_alignment_reports(
         "SubjectStrand",
     ]
 
-    with mismatch_file.open(
-        "w",
-        encoding="utf-8",
-        newline="",
-    ) as handle:
-        writer = csv.DictWriter(
-            handle,
-            fieldnames=mismatch_columns,
-            delimiter="\t",
-        )
-        writer.writeheader()
-        writer.writerows(mismatch_rows)
+    def write_mismatch_table(path: Path, rows: list[dict[str, object]]) -> None:
+        mismatch_rows: list[dict[str, object]] = []
+        for row in rows:
+            mismatch_rows.extend(extract_full_length_mismatches(row))
+        with path.open("w", encoding="utf-8", newline="") as handle:
+            writer = csv.DictWriter(handle, fieldnames=mismatch_columns, delimiter="\t")
+            writer.writeheader()
+            writer.writerows(mismatch_rows)
 
-    return (
-        amplicon_report,
-        hitid_report,
-        mismatch_file,
-    )
+    # Historical output remains the best probe match per unique HitID.
+    write_mismatch_table(mismatch_file, hitid_summary)
+    # Additive output retains differences in each selected PCR amplicon.
+    write_mismatch_table(mismatch_amplicon_file, amplicon_summary)
+
+    return amplicon_report, hitid_report, mismatch_file

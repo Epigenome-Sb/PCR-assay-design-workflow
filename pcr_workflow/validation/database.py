@@ -143,8 +143,8 @@ def is_inside(path: Path, parent: Path) -> bool:
 
 
 def find_candidate_target_fastas(validation_root: Path | None = None) -> list[Path]:
-    """Return user validation FASTA files from data/validation only."""
-    root = (Path.cwd() / "data" / "validation").resolve()
+    """Return validation FASTA files from the supplied root (default: data/validation)."""
+    root = (validation_root or Path.cwd() / "data" / "validation").resolve()
     if not root.is_dir():
         return []
     candidates: list[Path] = []
@@ -248,6 +248,30 @@ def ensure_validation_tools_available(assay_mode: str) -> None:
         )
 
 
+def validate_unique_hitids(database: Path) -> None:
+    """Reject missing/duplicate FASTA IDs before MFEprimer indexing.
+
+    HitID corresponds to the first whitespace-delimited token in each header.
+    Keeping unique IDs is essential for sequence-level coverage statistics.
+    """
+    observed: set[str] = set()
+    duplicates: set[str] = set()
+    for header, _ in read_fasta_with_full_headers(database):
+        tokens = header.split()
+        if not tokens:
+            raise ValueError(f"FASTA record without identifier in {database}")
+        hit_id = tokens[0]
+        if hit_id in observed:
+            duplicates.add(hit_id)
+        observed.add(hit_id)
+    if duplicates:
+        examples = ", ".join(sorted(duplicates)[:5])
+        raise ValueError(
+            f"Duplicate FASTA HitIDs in {database}: {examples}. "
+            "Every validation sequence must have a unique first header token."
+        )
+
+
 def format_target_database_for_mfeprimer(
     database: Path,
     database_workdir: Path,
@@ -258,6 +282,8 @@ def format_target_database_for_mfeprimer(
     nucleotide content are preserved. Stale adjacent indexes are removed when
     the formatted FASTA changes.
     """
+    validate_unique_hitids(database)
+
     mfeprimer_dir = database_workdir / "mfeprimer"
     mfeprimer_dir.mkdir(parents=True, exist_ok=True)
     safe_stem = re.sub(r"[^A-Za-z0-9._-]+", "_", database.stem)

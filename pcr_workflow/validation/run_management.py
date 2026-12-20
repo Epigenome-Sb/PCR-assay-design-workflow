@@ -10,6 +10,7 @@ import hashlib
 import json
 import os
 import re
+import shlex
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
@@ -36,6 +37,7 @@ def automatic_thread_count(cpu_threads: int) -> int:
 def log_line(message: str) -> None:
     if VALIDATION_LOG is None:
         return
+
     VALIDATION_LOG.parent.mkdir(parents=True, exist_ok=True)
     with VALIDATION_LOG.open("a", encoding="utf-8") as handle:
         handle.write(message.rstrip() + "\n")
@@ -45,20 +47,14 @@ def compact_path(path: Path | str) -> str:
     path_obj = Path(path)
     try:
         return str(path_obj.resolve().relative_to(Path.cwd().resolve()))
-    except Exception:
+    except (ValueError, OSError):
         return str(path_obj)
 
 
 def portable_project_path(path: Path | str) -> str:
-    """
-    Serialize paths for manifests and provenance tables.
-
-    Files located inside the current project are stored relative to the
-    repository root. Truly external files remain absolute.
-    """
+    """Write repo-relative manifest paths; retain absolute paths for external files."""
     resolved = Path(path).expanduser().resolve()
     repository_root = Path.cwd().resolve()
-
     try:
         return resolved.relative_to(repository_root).as_posix()
     except ValueError:
@@ -66,7 +62,7 @@ def portable_project_path(path: Path | str) -> str:
 
 
 def optional_portable_project_path(value: object) -> str:
-    """Serialize an optional path while preserving empty/not-applicable values."""
+    """Serialize an optional path without inventing values for absent stages."""
     if value is None or str(value) == "":
         return ""
     return portable_project_path(Path(str(value)))
@@ -83,32 +79,46 @@ def progress(label: str, status: str = "OK") -> None:
 
 
 def run_command(command: list[str]) -> None:
-    command_text = " ".join(command)
+    """Run a command and give an actionable error if it fails."""
+    if not command:
+        raise ValueError("Cannot run an empty command.")
+
+    command_text = shlex.join(command)
     log_line("COMMAND: " + command_text)
     if VERBOSE:
         print("\nCommand:", command_text)
+
     try:
         subprocess.run(command, check=True)
     except subprocess.CalledProcessError as error:
         raise RuntimeError(
-            f"Command failed with exit code {error.returncode}: " + command_text
+            f"Command failed with exit code {error.returncode}: {command_text}"
         ) from error
+    except OSError as error:
+        raise RuntimeError(f"Cannot execute command: {command_text}: {error}") from error
 
 
 def run_command_to_file(command: list[str], output_file: Path) -> None:
-    command_text = " ".join(command) + " > " + str(output_file)
+    """Capture stdout in a file, removing incomplete output on failure."""
+    if not command:
+        raise ValueError("Cannot run an empty command.")
+
+    command_text = shlex.join(command) + " > " + shlex.quote(str(output_file))
     log_line("COMMAND: " + command_text)
     if VERBOSE:
         print("\nCommand:", command_text)
+
     output_file.parent.mkdir(parents=True, exist_ok=True)
     try:
         with output_file.open("w", encoding="utf-8") as handle:
             subprocess.run(command, check=True, stdout=handle)
-    except subprocess.CalledProcessError as error:
+    except (subprocess.CalledProcessError, OSError) as error:
         output_file.unlink(missing_ok=True)
-        raise RuntimeError(
-            f"Command failed with exit code {error.returncode}: " + command_text
-        ) from error
+        if isinstance(error, subprocess.CalledProcessError):
+            raise RuntimeError(
+                f"Command failed with exit code {error.returncode}: {command_text}"
+            ) from error
+        raise RuntimeError(f"Cannot execute command: {command_text}: {error}") from error
 
 
 def sanitize_identifier(value: str, label: str) -> str:
@@ -148,8 +158,9 @@ def executable_version(executable: str) -> str:
                 text=True,
                 timeout=10,
             )
-        except Exception:
+        except (OSError, subprocess.TimeoutExpired):
             continue
+
         output = (result.stdout or result.stderr or "").strip()
         if output:
             return output.splitlines()[0][:300]
@@ -160,7 +171,7 @@ def resolve_validation_run_directories(
     cli: argparse.Namespace,
     project_name: str,
 ) -> tuple[str, Path, Path]:
-    """Create an isolated work/results namespace for one validation run."""
+    """Create an isolated work/results namespace without overwriting old runs."""
     requested = (
         sanitize_identifier(cli.run_id, "Run ID")
         if cli.run_id is not None
@@ -178,8 +189,13 @@ def resolve_validation_run_directories(
             if cli.results is not None
             else (Path("results") / project_name / "validation" / requested).resolve()
         )
+        if workdir == results_dir:
+            raise ValueError("Work and results directories must be different.")
+
         for directory in (workdir, results_dir):
-            if directory.exists() and any(directory.iterdir()):
+            if directory.exists() and (
+                not directory.is_dir() or any(directory.iterdir())
+            ):
                 raise RuntimeError(
                     f"Run directory is not empty; refusing to overwrite: {directory}"
                 )
@@ -196,6 +212,14 @@ def resolve_validation_run_directories(
         candidate = f"{requested}_{suffix:02d}"
 
 
+def _scheme_sort_key(name: str) -> tuple[tuple[int, str | int], ...]:
+    """Sort varVAMP_2 before varVAMP_10 in output manifests."""
+    return tuple(
+        (1, int(part)) if part.isdigit() else (0, part.casefold())
+        for part in re.split(r"(\d+)", name)
+    )
+
+
 def write_assay_manifest(
     path: Path,
     assay_mode: str,
@@ -205,22 +229,18 @@ def write_assay_manifest(
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.writer(handle, delimiter="\t")
-        writer.writerow(
-            [
-                "mode", "scheme", "left_sequence", "probe_sequence",
-                "right_sequence", "left_length", "probe_length", "right_length",
-            ]
-        )
-        for scheme in sorted(schemes):
+        writer.writerow([
+            "mode", "scheme", "left_sequence", "probe_sequence",
+            "right_sequence", "left_length", "probe_length", "right_length",
+        ])
+        for scheme in sorted(schemes, key=_scheme_sort_key):
             left = schemes[scheme]["LEFT"]
             right = schemes[scheme]["RIGHT"]
             probe = schemes[scheme].get("PROBE", "")
-            writer.writerow(
-                [
-                    assay_mode, scheme, left, probe, right,
-                    len(left), len(probe) if probe else "", len(right),
-                ]
-            )
+            writer.writerow([
+                assay_mode, scheme, left, probe, right,
+                len(left), len(probe) if probe else "", len(right),
+            ])
 
 
 def _has_files(directory: Path) -> bool:
@@ -233,11 +253,18 @@ def _permanent_retained_fasta(
     source_database: Path,
     retained_database: Path,
 ) -> Path | None:
-    """Find the retained FASTA copy without claiming one was produced."""
-    copy = results_dir / "database" / "filtered" / retained_database.name
-    if copy.is_file():
-        return copy
-    if retained_database.resolve() == source_database.resolve():
+    """Find the immutable validation FASTA copy made by workflow.py.
+
+    Filtered runs store their copy in database/filtered, and no-filter runs
+    use database/retained. Older runs may only reference the input FASTA;
+    retain that legacy fallback without claiming a copy was created.
+    """
+    for directory_name in ("filtered", "retained"):
+        copy = results_dir / "database" / directory_name / retained_database.name
+        if copy.is_file():
+            return copy
+
+    if retained_database.resolve() == source_database.resolve() and source_database.is_file():
         return source_database
     return None
 
@@ -261,15 +288,27 @@ def write_validation_database_summary(
             ("source_fasta", portable_project_path(source_database)),
             ("source_sha256", sha256_file(source_database)),
             ("source_sequences", int(source_stats["sequences"])),
-            ("source_length_range", f"{source_stats['min_length']}-{source_stats['max_length']}"),
+            (
+                "source_length_range",
+                f"{source_stats['min_length']}-{source_stats['max_length']}",
+            ),
             ("length_filter", filter_description),
             ("retained_fasta", portable_project_path(retained_database)),
             ("retained_sequences", int(retained_stats["sequences"])),
-            ("retained_length_range", f"{retained_stats['min_length']}-{retained_stats['max_length']}"),
+            (
+                "retained_length_range",
+                f"{retained_stats['min_length']}-{retained_stats['max_length']}",
+            ),
             ("formatted_mfeprimer_fasta", portable_project_path(formatted_database)),
         ]
-        # Preserve the existing TSV fields and append provenance only when a
-        # permanent FASTA is really available (filtered copy or source FASTA).
+
+        # Additional fields make it possible to verify which exact FASTA was
+        # used without altering names expected by older consumers.
+        rows.extend([
+            ("retained_sha256", sha256_file(retained_database)),
+            ("formatted_mfeprimer_sha256", sha256_file(formatted_database)),
+        ])
+
         permanent = _permanent_retained_fasta(
             path.parent.parent, source_database, retained_database
         )
@@ -298,29 +337,36 @@ def write_validation_manifest(
     formatted_database: Path,
     index_info: dict[str, object],
     selected_schemes: list[str],
-    mfeprimer_parameters: dict[str, float | int] | None,
+    mfeprimer_parameters: dict[str, float | int | str] | None,
     threads: int,
     run_result: dict[str, object],
 ) -> None:
     """Write a machine-readable provenance record for Workflow 02."""
     index_files = [
-        portable_project_path(Path(path))
-        for path in index_info.get("files", [])
+        portable_project_path(Path(index_path))
+        for index_path in index_info.get("files", [])
     ]
     permanent_retained = _permanent_retained_fasta(
         results_dir, source_database, retained_database
     )
 
-    # Existing keys remain available to older consumers; inactive stages are
-    # represented as null rather than pointing to non-existent directories.
+    # Existing directory keys are retained. Inactive stages become null
+    # rather than pointing to locations without outputs.
     result_paths = {
         "inputs": results_dir / "inputs",
         "database": results_dir / "database",
         "mfeprimer": results_dir / "mfeprimer",
         "probe_blast": results_dir / "probe_blast",
         "coverage": results_dir / "coverage",
-        "summary": results_dir / "summary",  # Legacy layout until reporting.py migrates.
+        "summary": results_dir / "summary",
     }
+    if assay_mode == "tiled":
+        result_paths.update({
+            "tiled_mapping": results_dir / "tiled_mapping",
+            "tiled_multiplex": results_dir / "tiled_multiplex",
+            "tiled_visualization": results_dir / "tiled_visualization",
+        })
+
     result_directories = {
         key: portable_project_path(directory) if _has_files(directory) else None
         for key, directory in result_paths.items()
@@ -331,21 +377,35 @@ def write_validation_manifest(
         "inputs.assay_sequences": results_dir / "inputs" / "assay_sequences",
         "database": results_dir / "database",
         "database.filtered": results_dir / "database" / "filtered",
+        "database.retained": results_dir / "database" / "retained",
         "mfeprimer": results_dir / "mfeprimer",
         "mfeprimer.quality_control": results_dir / "mfeprimer" / "quality_control",
         "probe_blast": results_dir / "probe_blast",
         "coverage": results_dir / "coverage",
         "summary": results_dir / "summary",
     }
+    if assay_mode == "tiled":
+        for stage in ("tiled_mapping", "tiled_multiplex", "tiled_visualization"):
+            stage_paths[stage] = results_dir / stage
+
     for scheme in selected_schemes:
         stage_paths[f"mfeprimer.{scheme}"] = results_dir / "mfeprimer" / scheme
         stage_paths[f"probe_blast.{scheme}"] = results_dir / "probe_blast" / scheme
         stage_paths[f"coverage.{scheme}"] = results_dir / "coverage" / scheme
+
     stage_directories = {
         key: portable_project_path(directory)
         for key, directory in stage_paths.items()
         if _has_files(directory)
     }
+
+    # The extra mode string supplied by questions.py must not be rewritten
+    # as custom when it is varvamp_informed.
+    parameters = (
+        {"mode": "defaults", "min_size": 0, "max_size": 2000, "tm_cutoff": 30}
+        if mfeprimer_parameters is None
+        else {"mode": "custom", **mfeprimer_parameters}
+    )
 
     manifest = {
         "schema_version": 2,
@@ -373,8 +433,10 @@ def write_validation_manifest(
             "raw_statistics": raw_stats,
             "length_filter": length_filter_description,
             "retained_fasta": portable_project_path(retained_database),
+            "retained_sha256": sha256_file(retained_database),
             "retained_statistics": retained_stats,
             "mfeprimer_formatted_fasta": portable_project_path(formatted_database),
+            "mfeprimer_formatted_sha256": sha256_file(formatted_database),
             "index": {
                 "status": index_info.get("status"),
                 "layout": index_info.get("detail"),
@@ -392,16 +454,7 @@ def write_validation_manifest(
             "seqkit_formatting": min(int(threads), 4),
             "mfeprimer_full_qc": "no user CPU flag in MFEprimer 3.1 full-QC command",
         },
-        "mfeprimer_parameters": (
-            {
-                "mode": "defaults",
-                "min_size": 0,
-                "max_size": 2000,
-                "tm_cutoff": 30,
-            }
-            if mfeprimer_parameters is None
-            else {"mode": "custom", **mfeprimer_parameters}
-        ),
+        "mfeprimer_parameters": parameters,
         "coverage_denominator_sequences": int(retained_stats["sequences"]),
         "product_filter": {
             "target_only": bool(run_result["exclude_self_priming"]),
@@ -426,15 +479,34 @@ def write_validation_manifest(
             "mfeprimer": executable_version("mfeprimer"),
             "blastn": executable_version("blastn") if assay_mode == "qpcr" else "not applicable",
         },
-        "workflow_log": None if VALIDATION_LOG is None else portable_project_path(VALIDATION_LOG),
+        "workflow_log": (
+            None if VALIDATION_LOG is None else portable_project_path(VALIDATION_LOG)
+        ),
     }
+
     if permanent_retained is not None:
         manifest["validation_database"]["retained_fasta_permanent"] = (
             portable_project_path(permanent_retained)
         )
+
     permanent_assay_inputs = results_dir / "inputs" / "assay_sequences"
     if _has_files(permanent_assay_inputs):
         manifest["assay_sequences_dir"] = portable_project_path(permanent_assay_inputs)
+
+    if assay_mode == "tiled":
+        # No multiplex or genome-wide breadth results are invented. These
+        # flags remain false until the respective stages are implemented.
+        manifest["tiled_validation"] = {
+            "individual_assay_qc": True,
+            "multiplex_executed": bool(run_result.get("tiled_multiplex_executed", False)),
+            "genomic_breadth_executed": bool(run_result.get("tiled_genomic_breadth_executed", False)),
+        }
+
+    # Future reporting stages can add paths without changing this signature.
+    for key in ("tiled_mapping_results", "tiled_multiplex_results", "tiled_visualization_results"):
+        candidate = run_result.get(key)
+        if candidate is not None and Path(candidate).is_file():
+            manifest["summary_files"][key] = portable_project_path(Path(candidate))
 
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")

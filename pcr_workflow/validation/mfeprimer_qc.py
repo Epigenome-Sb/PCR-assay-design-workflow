@@ -1,3 +1,4 @@
+
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Aymane Faham
 """MFEprimer hairpin/dimer QC, primer properties and product overviews."""
@@ -44,8 +45,7 @@ def parse_mfeprimer_secondary_structures(report_file: Path) -> dict[str, object]
                 counts[kind] = int(match.group(1))
                 section_start[kind] = index + 1
 
-    # MFEprimer 3.x reports normally contain both sections. Keep "not found"
-    # distinct from a true zero so the workflow does not silently invent data.
+    # Preserve "not found" (None) instead of silently treating it as zero.
     hairpin_count = counts["hairpin"]
     dimer_count = counts["dimer"]
 
@@ -153,13 +153,12 @@ def parse_mfeprimer_secondary_structures(report_file: Path) -> dict[str, object]
     }
 
 
-
 def print_secondary_structure_qc(
     secondary_by_scheme: dict[str, dict[str, object]],
     selected_schemes: list[str],
     assay_mode: str,
 ) -> None:
-    """Display MFEprimer hairpin/dimer data only when those report sections exist."""
+    """Display MFEprimer hairpin/dimer data only when report sections exist."""
     available = [
         scheme
         for scheme in selected_schemes
@@ -175,11 +174,11 @@ def print_secondary_structure_qc(
             "Hairpin/dimer sections are not present in these MFEprimer specificity "
             "reports, so no secondary-structure conclusion is drawn here."
         )
-        if assay_mode == "qpcr":
+        if assay_mode.lower() == "qpcr":
             print(
-                "Only LEFT/RIGHT primers are present in the MFEprimer QC input. "
-                "Probe hairpins/dimers are therefore not assessed here; the probe is "
-                "evaluated separately by BLAST in the probe-validation step."
+                "Only LEFT/RIGHT primers enter this MFEprimer QC. "
+                "Probe hairpins and dimers are NOT assessed; BLAST evaluates "
+                "probe sequence specificity, not its secondary structures."
             )
         return
 
@@ -266,6 +265,13 @@ def print_secondary_structure_qc(
     if not positive_found:
         print("\nNo hairpins or dimers were reported in the available QC sections.")
 
+    # Primer-only QC does not establish probe secondary-structure compatibility.
+    if assay_mode.lower() == "qpcr":
+        print(
+            "QPCR probe note: only LEFT/RIGHT primers were included in this "
+            "secondary-structure QC. BLAST checks probe sequence specificity; "
+            "probe hairpins and probe–primer dimers remain unassessed."
+        )
 
 
 def save_secondary_structure_qc(
@@ -273,7 +279,7 @@ def save_secondary_structure_qc(
     secondary_by_scheme: dict[str, dict[str, object]],
     selected_schemes: list[str],
 ) -> tuple[Path, Path]:
-    """Save MFEprimer hairpin/dimer summary and any parsed detailed structures."""
+    """Save MFEprimer hairpin/dimer summary and parsed detailed structures."""
     coverage_root.mkdir(parents=True, exist_ok=True)
     summary_file = coverage_root / "secondary_structure_summary.tsv"
     details_file = coverage_root / "secondary_structure_details.tsv"
@@ -344,9 +350,11 @@ def save_secondary_structure_qc(
     return summary_file, details_file
 
 
-
 def parse_mfeprimer_primer_properties(report_file: Path) -> list[dict[str, object]]:
     """Parse the compact primer-property rows from a legacy MFEprimer report."""
+    if not report_file.is_file():
+        raise FileNotFoundError(f"MFEprimer report not found: {report_file}")
+
     row_re = re.compile(
         r"^\s*(\S+)\s+([ACGTRYSWKMBDHVNacgtryswkmbdhvn]+)\s+"
         r"(\d+)\s+([0-9.]+)\s+([0-9.]+)\s+(-?[0-9.]+)\s+"
@@ -370,14 +378,14 @@ def parse_mfeprimer_primer_properties(report_file: Path) -> list[dict[str, objec
     return rows
 
 
-
 def compact_primer_label(primer_id: str, scheme: str) -> str:
-    """Remove a repeated scheme prefix while preserving LEFT/RIGHT variant labels."""
-    label = primer_id
-    prefix_re = re.compile(rf"^{re.escape(scheme)}[_-]?", flags=re.IGNORECASE)
-    label = prefix_re.sub("", label)
+    """Remove an exact scheme prefix, without confusing varVAMP_1 and varVAMP_10."""
+    prefix_re = re.compile(
+        rf"^{re.escape(scheme)}(?=[_-]|$)[_-]?",
+        flags=re.IGNORECASE,
+    )
+    label = prefix_re.sub("", primer_id, count=1)
     return label or primer_id
-
 
 
 def print_compact_primer_table(report_file: Path, scheme: str) -> None:
@@ -403,7 +411,6 @@ def print_compact_primer_table(report_file: Path, scheme: str) -> None:
             f"{float(row['dg']):>8.2f} {int(row['bind_plus']):>7} "
             f"{int(row['bind_minus']):>7}"
         )
-
 
 
 def inspect_mfeprimer_products(report_file: Path, scheme: str) -> dict[str, object]:
@@ -499,15 +506,12 @@ def inspect_mfeprimer_products(report_file: Path, scheme: str) -> dict[str, obje
     }
 
 
-
 def print_general_potential_amplicon_statistics(
     previews: dict[str, dict[str, object]],
     selected_schemes: list[str],
     total_target_sequences: int,
 ) -> None:
-    """
-    Display the complete MFEprimer product picture BEFORE any workflow filter.
-    """
+    """Display the complete MFEprimer product picture BEFORE any workflow filter."""
     print("\nMFEprimer potential-product overview — BEFORE filtering")
     print("-------------------------------------------------------")
     print(
@@ -569,6 +573,17 @@ def print_general_potential_amplicon_statistics(
             "sequence may generate products in more than one class."
         )
 
+    # Every single-assay input contains one primer pair. Consequently the
+    # absence of CROSS_SCHEME products does not test cross-pair interactions.
+    print(
+        "\nInterpretation: TARGET describes primer roles, NOT confirmation of "
+        "the expected genomic locus or amplicon size."
+    )
+    print(
+        "CROSS_SCHEME counts here reflect only primers present in each report. "
+        "If assays were tested individually, zero CROSS_SCHEME products "
+        "cannot establish multiplex compatibility."
+    )
 
 
 def print_potential_amplicons_by_pair(
@@ -611,4 +626,3 @@ def print_potential_amplicons_by_pair(
             f"{'TOTAL':<31} {'':<14} "
             f"{int(preview['potential']):>10}"
         )
-

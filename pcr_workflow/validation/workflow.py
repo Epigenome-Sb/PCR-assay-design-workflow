@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import shutil
 import sys
@@ -21,11 +22,18 @@ from .database import (
 from .design_inputs import (
     choose_design_run,
     find_qpcr_oligos,
+    load_varvamp_assay_metadata,
+    load_varvamp_qpcr_tm_metadata,
     prepare_single_or_tiled_files,
     prepare_varvamp_files,
 )
 from .fasta import fasta_statistics
-from .questions import ask_yes_no, choose_mfeprimer_parameters, choose_schemes
+from .questions import (
+    ask_yes_no,
+    choose_coverage_amplicon_filter,
+    choose_mfeprimer_parameters,
+    choose_schemes,
+)
 from .reporting import run_mfeprimer_pairs
 from .run_management import (
     available_cpu_threads,
@@ -151,8 +159,7 @@ def main() -> int:
         summary_results_dir = results_dir / "summary"
 
         # Prepare only directories needed before the external analysis begins.
-        # reporting.py still manages MFEprimer/BLAST/summary directories;
-        # their final separation is handled in that module.
+        # reporting.py manages MFEprimer/BLAST/coverage result directories.
         for directory in (assay_inputs_dir, database_workdir, inputs_results_dir):
             directory.mkdir(parents=True, exist_ok=True)
 
@@ -189,21 +196,50 @@ def main() -> int:
             "formatting -> indexing -> MFEprimer full QC -> coverage"
         )
 
-        # Preserve the exact parent handoff inside this validation run.
+        # Preserve the exact parent design manifest in this validation run.
         shutil.copy2(
             design_manifest_path,
             inputs_results_dir / "assay_design_manifest.json",
         )
 
+        assay_metadata: dict[str, dict[str, int | float | str | None]] = {}
         if assay_mode == "qpcr":
             oligos_file = find_qpcr_oligos(result_dir)
             schemes = prepare_varvamp_files(oligos_file, assay_inputs_dir)
+            # A legacy qPCR run may contain oligos.fasta without the native
+            # qpcr_primers.tsv. Keep default/manual modes usable in that case,
+            # but never invent the Tm needed by automatic option 3.
+            try:
+                assay_metadata = load_varvamp_qpcr_tm_metadata(result_dir, schemes)
+            except FileNotFoundError:
+                print(
+                    "Warning: qpcr_primers.tsv is missing; automatic varVAMP Tm "
+                    "cannot be offered for this qPCR design run."
+                )
+            if assay_metadata:
+                # Preserve the exact varVAMP qPCR primer Tm used by option 3.
+                tm_file = assay_inputs_dir / "assay_tm_metadata.tsv"
+                with tm_file.open("w", encoding="utf-8", newline="") as handle:
+                    writer = csv.writer(handle, delimiter="\t")
+                    writer.writerow([
+                        "scheme", "left_mean_tm_c", "right_mean_tm_c",
+                        "expected_amplicon_size_bp", "tm_source", "size_source",
+                    ])
+                    for name, info in assay_metadata.items():
+                        writer.writerow([
+                            name, info["forward_mean_tm"], info["reverse_mean_tm"],
+                            info.get("amplicon_length") or "", info["tm_source"],
+                            info.get("amplicon_size_source", "missing"),
+                        ])
         elif assay_mode in {"single", "tiled"}:
             schemes = prepare_single_or_tiled_files(
                 result_dir,
                 assay_inputs_dir,
                 assay_mode,
             )
+            # Read metadata from the original varVAMP output, not from
+            # display names. The preparation step also saves a TSV sidecar.
+            assay_metadata = load_varvamp_assay_metadata(result_dir)
         else:
             raise RuntimeError(f"Unsupported VarVAMP mode: {assay_mode}")
 
@@ -214,8 +250,17 @@ def main() -> int:
         )
         selected_schemes = choose_schemes(schemes)
 
-        # Keep the exact primer/probe FASTA files used as validation inputs.
-        # The working copies remain available to the unmodified MFEprimer code.
+        # All three design modes supply varVAMP primer Tm. QPCR reads its
+        # separate qpcr_primers.tsv rather than deriving Tm from oligos.fasta.
+        if assay_metadata:
+            missing = set(selected_schemes) - assay_metadata.keys()
+            if missing:
+                raise ValueError(
+                    "Missing varVAMP metadata for selected assays: "
+                    + ", ".join(sorted(missing))
+                )
+
+        # Keep all exact primer/probe FASTA and varVAMP metadata files.
         permanent_assay_inputs = inputs_results_dir / "assay_sequences"
         shutil.copytree(assay_inputs_dir, permanent_assay_inputs)
 
@@ -250,16 +295,17 @@ def main() -> int:
         )
         index_info = index_target_database(database)
 
-        # Preserve the selected validation sequences independently of work/.
-        # When no length filtering was applied, the source FASTA is already
-        # permanent in data/validation (or its explicitly chosen source path).
-        permanent_filtered_database: Path | None = None
+        # Always preserve the actual FASTA used in validation. This includes
+        # no-filter runs, whose input might be an external/transient file.
+        # Preserve the existing filtered/ path for previously filtered runs.
         database_results_dir.mkdir(parents=True, exist_ok=True)
-        if filtered_database.resolve() != original_database.resolve():
-            persistent_dir = database_results_dir / "filtered"
-            persistent_dir.mkdir(parents=True, exist_ok=True)
-            permanent_filtered_database = persistent_dir / filtered_database.name
-            shutil.copy2(filtered_database, permanent_filtered_database)
+        filtered = filtered_database.resolve() != original_database.resolve()
+        persistent_subdir = "filtered" if filtered else "retained"
+        persistent_dir = database_results_dir / persistent_subdir
+        persistent_dir.mkdir(parents=True, exist_ok=True)
+        permanent_retained_database = persistent_dir / filtered_database.name
+        if permanent_retained_database.resolve() != filtered_database.resolve():
+            shutil.copy2(filtered_database, permanent_retained_database)
 
         write_validation_database_summary(
             database_results_dir / "validation_database.tsv",
@@ -271,9 +317,39 @@ def main() -> int:
             formatted_database=database,
         )
 
-        parameters = choose_mfeprimer_parameters()
-        min_target_size = None
-        max_target_size = None
+        # The automatic mode applies a different -t to each selected primer
+        # pair in SINGLE, QPCR and TILED, with a user-configurable Tm margin.
+        parameters = choose_mfeprimer_parameters(
+            assay_metadata=assay_metadata if assay_metadata else None,
+            selected_schemes=selected_schemes if assay_metadata else None,
+        )
+
+        # In option 3, the user has ALREADY selected the post-search size
+        # tolerance independently for each assay. Asking again for a global
+        # size filter would be redundant and could silently change PCR
+        # coverage. Retain all size classes for scientific inspection.
+        automatic_tm_size = bool(
+            parameters is not None
+            and parameters.get("mode") == "varvamp_tm_size_per_assay"
+        )
+        if automatic_tm_size:
+            min_target_size = None
+            max_target_size = None
+            print("\nTarget-amplicon extraction filter")
+            print("=================================")
+            print("Automatic per-assay size tolerance already configured.")
+            print("No additional GLOBAL size filter is applied.")
+            print(
+                "Unexpected products remain in the reports. The individual "
+                "size margins annotate results; they do not exclude products "
+                "or redefine historical PCR coverage."
+            )
+        else:
+            # Keep the historical optional global size-filter choice for
+            # default and manually configured MFEprimer searches.
+            min_target_size, max_target_size = choose_coverage_amplicon_filter(
+                assay_mode
+            )
         total_target_sequences = int(filtered_stats["sequences"])
 
         print("\n7. Validation plan")
@@ -288,6 +364,7 @@ def main() -> int:
             f"Validation set    : {filtered_database.name} "
             f"(N={total_target_sequences})"
         )
+        print(f"Permanent FASTA   : {compact_path(permanent_retained_database)}")
         print(f"MFEprimer FASTA   : {compact_path(database)}")
         print(
             f"MFEprimer index   : {index_info['status']} "
@@ -305,12 +382,53 @@ def main() -> int:
 
         if parameters is None:
             print("MFEprimer search  : defaults (0-2000 bp; Tm >=30 °C)")
+        elif automatic_tm_size:
+            # The scalar tm_cutoff/min_size/max_size entries are only a
+            # summary for compatibility. The actual full-QC command receives
+            # values from the per-assay mappings in reporting.py.
+            cutoffs = parameters["tm_cutoff_by_scheme"]
+            search_min = parameters["min_size_by_scheme"]
+            search_max = parameters["max_size_by_scheme"]
+            if not all(
+                isinstance(mapping, dict)
+                and all(scheme in mapping for scheme in selected_schemes)
+                for mapping in (cutoffs, search_min, search_max)
+            ):
+                raise ValueError("Incomplete per-assay varVAMP search parameters.")
+            values = [float(cutoffs[scheme]) for scheme in selected_schemes]
+            print("MFEprimer search  : AUTOMATIC varVAMP, per primer pair")
+            print(
+                f"Per-pair Tm -t    : {min(values):.2f}-{max(values):.2f} °C "
+                f"(margin -{parameters['tm_margin']} °C)"
+            )
+            print(
+                "Per-pair size     : separate broad -s/-S for each assay "
+                "(see table above)"
+            )
+            print(
+                f"Size tolerance   : ±{parameters['size_margin_percent']}% "
+                "of each varVAMP expected size; report annotation only"
+            )
+        elif parameters.get("mode") == "varvamp_tm_per_assay":
+            print(
+                "MFEprimer search  : per-assay varVAMP primer Tm "
+                f"(margin {parameters['tm_margin']} °C); "
+                f"{parameters['min_size']}-{parameters['max_size']} bp"
+            )
+            print("Tm thresholds     : individual per selected assay (table above)")
         else:
             print(
-                "MFEprimer search  : "
+                "MFEprimer search  : custom; "
                 f"{parameters['min_size']}-{parameters['max_size']} bp; "
                 f"Tm >={parameters['tm_cutoff']} °C"
             )
+
+        if automatic_tm_size:
+            print("Global size filter: none (per-assay margins already selected)")
+        elif min_target_size is None:
+            print("Post-search size  : none")
+        else:
+            print(f"Post-search size  : {min_target_size}-{max_target_size} bp")
 
         print("Coverage          : unique HitIDs / final retained validation database")
         if assay_mode == "qpcr":
@@ -321,6 +439,15 @@ def main() -> int:
             )
         else:
             print("Probe             : not applicable")
+
+        if assay_metadata:
+            print("Design metadata   : original varVAMP primer Tm retained for each assay")
+            print("Expected locus    : role-based TARGET; genomic locus not yet verified")
+        if assay_mode == "tiled":
+            print(
+                "TILED analyses    : individual pair QC in Workflow 02; "
+                "mapping and multiplex modules run separately until integrated"
+            )
 
         if not ask_yes_no("Run validation now?"):
             print("Validation cancelled.")
@@ -367,22 +494,47 @@ def main() -> int:
             run_result=run_result,
         )
 
-        # Extend the existing manifest without changing any keys expected by
-        # other modules. reporting.py and run_management.py will subsequently
-        # update the legacy summary layout as a coordinated second stage.
+        # Extend the existing manifest without changing any keys consumed
+        # by reporting.py or other modules. Extra entries are additive.
         manifest_data = json.loads(validation_manifest.read_text(encoding="utf-8"))
         manifest_data.setdefault("result_directories", {}).update({
             "database": portable_project_path(database_results_dir),
         })
         manifest_data.setdefault("validation_database", {})[
             "retained_fasta_permanent"
-        ] = portable_project_path(
-            permanent_filtered_database
-            if permanent_filtered_database is not None else original_database
-        )
+        ] = portable_project_path(permanent_retained_database)
         manifest_data["assay_sequences_dir"] = portable_project_path(
             permanent_assay_inputs
         )
+        manifest_data.setdefault("product_filter", {}).update({
+            "min_target_size": min_target_size,
+            "max_target_size": max_target_size,
+        })
+
+        # These values are reference-design metadata; they do not establish
+        # successful locus-specific amplification on every validation genome.
+        if assay_metadata:
+            manifest_data["varvamp_assay_metadata"] = {
+                scheme: assay_metadata[scheme]
+                for scheme in selected_schemes
+            }
+            tm_metadata_tsv = permanent_assay_inputs / "assay_tm_metadata.tsv"
+            if tm_metadata_tsv.is_file():
+                manifest_data["assay_tm_metadata_tsv"] = portable_project_path(
+                    tm_metadata_tsv
+                )
+            metadata_tsv = permanent_assay_inputs / "assay_metadata.tsv"
+            if metadata_tsv.is_file():
+                manifest_data["assay_metadata_tsv"] = portable_project_path(
+                    metadata_tsv
+                )
+
+        tm_parameters_file = run_result.get("mfeprimer_tm_parameters")
+        if tm_parameters_file is not None and Path(tm_parameters_file).is_file():
+            manifest_data.setdefault("summary_files", {})[
+                "mfeprimer_tm_parameters"
+            ] = portable_project_path(Path(tm_parameters_file))
+
         validation_manifest.write_text(
             json.dumps(manifest_data, indent=2) + "\n", encoding="utf-8"
         )
