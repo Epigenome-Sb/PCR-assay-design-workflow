@@ -1,7 +1,0 @@
-scheme	left_mean_tm_c	right_mean_tm_c	expected_amplicon_size_bp	tm_source	size_source
-varVAMP_0	61.7	57.6	74	qpcr_primers.tsv:mean_temp	qpcr_design.tsv
-varVAMP_1	59.6	59.9	174	qpcr_primers.tsv:mean_temp	qpcr_design.tsv
-varVAMP_2	60.6	59.8	107	qpcr_primers.tsv:mean_temp	qpcr_design.tsv
-varVAMP_3	59.0	60.3	78	qpcr_primers.tsv:mean_temp	qpcr_design.tsv
-varVAMP_4	59.6	58.3	156	qpcr_primers.tsv:mean_temp	qpcr_design.tsv
-varVAMP_5	61.6	59.3	148	qpcr_primers.tsv:mean_temp	qpcr_design.tsv

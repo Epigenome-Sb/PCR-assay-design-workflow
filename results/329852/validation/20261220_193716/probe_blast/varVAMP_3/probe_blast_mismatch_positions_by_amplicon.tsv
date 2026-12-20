@@ -1,8 +1,0 @@
-AmpID	HitID	BlastCategory	QueryVariant	ProbePosition	ProbeBase	TargetBase	SubjectCoordinate	SubjectStrand
-7	FJ799660.1	1_MISMATCH	varVAMP_3_PROBE_variant_2	10	T	C	45	-
-16	FJ799523.1	1_MISMATCH	varVAMP_3_PROBE_variant_2	10	T	C	45	-
-18	FJ799524.1	1_MISMATCH	varVAMP_3_PROBE_variant_2	10	T	C	45	-
-22	FJ799533.1	1_MISMATCH	varVAMP_3_PROBE_variant_2	10	T	C	45	-
-27	FJ799515.1	1_MISMATCH	varVAMP_3_PROBE_variant_2	10	T	C	45	-
-44	FJ799517.1	1_MISMATCH	varVAMP_3_PROBE_variant_2	10	T	C	45	-
-57	EF204939.1	1_MISMATCH	varVAMP_3_PROBE_variant_2	18	T	C	37	-

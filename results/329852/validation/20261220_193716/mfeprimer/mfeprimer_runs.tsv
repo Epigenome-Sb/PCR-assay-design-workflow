@@ -1,7 +1,0 @@
-scheme	primer_pair_fasta	target_database	mfeprimer_result
-varVAMP_0	work/329852/validation/20261220_193716/assay_inputs/primer_pairs/varVAMP_0_primers.fasta	work/329852/validation/20261220_193716/database/mfeprimer/329852_fixed.fasta	results/329852/validation/20261220_193716/mfeprimer/varVAMP_0/varVAMP_0
-varVAMP_1	work/329852/validation/20261220_193716/assay_inputs/primer_pairs/varVAMP_1_primers.fasta	work/329852/validation/20261220_193716/database/mfeprimer/329852_fixed.fasta	results/329852/validation/20261220_193716/mfeprimer/varVAMP_1/varVAMP_1
-varVAMP_2	work/329852/validation/20261220_193716/assay_inputs/primer_pairs/varVAMP_2_primers.fasta	work/329852/validation/20261220_193716/database/mfeprimer/329852_fixed.fasta	results/329852/validation/20261220_193716/mfeprimer/varVAMP_2/varVAMP_2
-varVAMP_3	work/329852/validation/20261220_193716/assay_inputs/primer_pairs/varVAMP_3_primers.fasta	work/329852/validation/20261220_193716/database/mfeprimer/329852_fixed.fasta	results/329852/validation/20261220_193716/mfeprimer/varVAMP_3/varVAMP_3
-varVAMP_4	work/329852/validation/20261220_193716/assay_inputs/primer_pairs/varVAMP_4_primers.fasta	work/329852/validation/20261220_193716/database/mfeprimer/329852_fixed.fasta	results/329852/validation/20261220_193716/mfeprimer/varVAMP_4/varVAMP_4
-varVAMP_5	work/329852/validation/20261220_193716/assay_inputs/primer_pairs/varVAMP_5_primers.fasta	work/329852/validation/20261220_193716/database/mfeprimer/329852_fixed.fasta	results/329852/validation/20261220_193716/mfeprimer/varVAMP_5/varVAMP_5

@@ -1,4 +1,0 @@
-scheme	amplicon_length	pool	reference_start	reference_end	forward_mean_tm	reverse_mean_tm
-varVAMP_0	1276	1	23	1298	59.7	60.0
-varVAMP_1	1180	2	1230	2409	61.2	59.7
-varVAMP_2	1282	1	2242	3523	59.1	59.7

@@ -16,39 +16,22 @@ venv/
 env/
 
 # ============================================================
+# Biological input data
+# ============================================================
+
+/data/
+
+# ============================================================
 # Workflow intermediate files
 # ============================================================
 
-work/
+/work/
 
 # ============================================================
 # Generated results
 # ============================================================
 
-results/*
-!results/README.md
-!results/.gitkeep
-
-# ============================================================
-# Biological input data
-# ============================================================
-
-data/design/*
-data/validation/*
-
-# Keep directory structure
-!data/design/.gitkeep
-!data/validation/.gitkeep
-
-# Common biological sequence files elsewhere under data/
-data/**/*.fa
-data/**/*.fasta
-data/**/*.fna
-data/**/*.fas
-data/**/*.fastq
-data/**/*.fq
-data/**/*.fastq.gz
-data/**/*.fq.gz
+/results/
 
 # ============================================================
 # Logs and temporary files
@@ -72,31 +55,3 @@ Thumbs.db
 # ============================================================
 
 /doc/
-
-# ============================================================
-# Public benchmark dataset - 329852
-# ============================================================
-
-# Design and validation FASTA
-!data/design/329852.fasta
-!data/validation/329852.fasta
-
-# ============================================================
-# Benchmark results - SINGLE / QPCR / TILED
-# ============================================================
-
-!results/329852/
-
-results/329852/**
-!results/329852/**/
-
-# Reports and visualizations
-!results/329852/**/*.tsv
-!results/329852/**/*.json
-!results/329852/**/*.txt
-!results/329852/**/*.png
-!results/329852/**/*.pdf
-!results/329852/**/*.svg
-
-# Large individual image collections
-results/329852/**/individual_genomes/
