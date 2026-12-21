@@ -1,27 +1,67 @@
+# ============================================================
+# PCR Assay Design and In Silico Validation Workflow
+# Conda environment specification
+# ============================================================
+#
+# Author: Aymane Faham
+# License: GPL-3.0-or-later
+# Python: 3.11.11
+#
+# Repository:
+# https://github.com/Epigenome-Sb/PCR-assay-design-workflow
+#
+# This file describes the project's Conda environment.
+# External software dependencies are documented separately.
+#
+# Version pinning supports reproducibility but does not
+# guarantee identical execution across operating systems
+# and hardware architectures.
+#
+# ============================================================
+
 name: pcr-assay-design-workflow
+
+# ============================================================
+# Conda channels
+# ============================================================
 
 channels:
   - conda-forge
   - bioconda
   - nodefaults
 
+# ============================================================
+# Project dependencies
+# ============================================================
+
 dependencies:
+
+  # Python runtime
   - python=3.11.11
+
+  # External command-line tools
   - bioconda::mafft=7.505
   - cd-hit=4.8.1
   - seqkit=2.9.0
   - trimal=1.5.0
   - blast=2.16.0
+
+  # Scientific computing and data processing
   - biopython=1.85
   - pandas=2.2.3
+  - numpy=1.26.4
+
+  # Visualization and document processing
   - matplotlib-base=3.9.4
   - pillow=11.1.0
   - pymupdf=1.25.3
-  # VarVAMP's additional runtime dependencies (no implicit pip resolution).
-  - numpy=1.26.4
-  # seqfold 0.7.18 imports pkg_resources, removed in newer setuptools.
+
+  # Python packaging and runtime compatibility
+  # seqfold 0.7.18 imports pkg_resources.
   - setuptools=75.8.0
   - pip=25.0.1
+
+  # Additional Python dependencies
   - pip:
       - primer3-py==2.0.3
       - seqfold==0.7.18

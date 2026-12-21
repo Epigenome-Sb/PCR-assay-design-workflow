@@ -2,159 +2,73 @@
 
 [![License: GPL v3+](https://img.shields.io/badge/License-GPLv3%2B-blue.svg)](LICENSE)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-blue.svg)](environment.yml)
-[![Docker](https://img.shields.io/badge/Docker-supported-blue.svg)](Dockerfile)
 
-A reproducible command-line workflow for **PCR/qPCR assay design from variable nucleotide sequence datasets** and **in silico evaluation of primer-pair and probe coverage**.
+This Python project links a PCR assay design to one or more *in silico* evaluations. It records which sequences, assays and software versions contributed to each report. Researchers can use the reports to compare predictions across a collection and trace a summary value back to individual records.
 
-The repository connects sequence preprocessing, multiple-sequence alignment, conservation analysis, assay design with **VarVAMP**, primer-pair quality control with **MFEprimer**, and qPCR probe evaluation with **BLAST+** in a run-specific, provenance-aware workflow.
+**Choose the question you want to answer.**
 
-> **Scope.** This project performs computational assay design and in silico sequence-level validation. It does not replace experimental optimization or wet-lab validation of amplification efficiency, analytical sensitivity, analytical specificity, or diagnostic performance.
+| Mode | Question | First report to read |
+|---|---|---|
+| [SINGLE](#single) | How many distinct records have a retained prediction for each assay? | `coverage/coverage_results.tsv` |
+| [QPCR](#qpcr) | Was the probe assessed, and which records contribute to the joint percentage? | `validation_manifest.json`, then `coverage/coverage_results.tsv` |
+| [TILED](#tiled) | Which selected assays are represented for each record, and what intervals are reported? | `tiled_individual_reporting/genome_summary.tsv`, when available |
 
----
+> **Scientific scope**
+> The reports describe predictions on the supplied records. Experimental performance, diagnostic accuracy and multiplex compatibility require separate evidence.
 
-## Overview
+[Examples](#examples) · [Project layout](#project-layout) · [Environment](#environment-and-compatibility) · [Design records](#design-records) · [Validation records](#validation-records) · [Column guide](#column-guide) · [Troubleshooting](#troubleshooting) · [Reproducibility](#reproducibility-and-provenance) · [Limitations](#scientific-interpretation-and-limitations) · [Citation](#citation)
 
-The repository contains two complementary workflows.
+## Examples
 
-| Workflow | Purpose |
+These three archived runs illustrate the reporting formats at [revision 0b5dfa6](https://github.com/Epigenome-Sb/PCR-assay-design-workflow/commit/0b5dfa600014227a99b0d2bb7118484ed8e79e10). They are examples of file organization. Their presence alone does not establish scientific validity.
+
+| Mode | Validation run | Run metadata | Summary table |
+|---|---|---|---|
+| SINGLE | `20261220_194211` | [Manifest](results/329852/validation/20261220_194211/validation_manifest.json) | [Coverage TSV](results/329852/validation/20261220_194211/coverage/coverage_results.tsv) |
+| QPCR | `20261220_193716` | [Manifest](results/329852/validation/20261220_193716/validation_manifest.json) | [Coverage TSV](results/329852/validation/20261220_193716/coverage/coverage_results.tsv) |
+| TILED | `20261220_192934` | [Manifest](results/329852/validation/20261220_192934/validation_manifest.json) | [Coverage TSV](results/329852/validation/20261220_192934/coverage/coverage_results.tsv) |
+
+## Reading an existing run
+
+Open `validation_manifest.json` first. Record the project, validation run ID and parent design ID. Compare the selected assays, filter and denominator before interpreting a difference between two tables. A folder modification time can change when files are copied.
+
+All paths in the following table are relative to the validation run directory.
+
+| Question | File relative to the validation run |
 |---|---|
-| `01_varvamp_assay_design.py` | Preprocess nucleotide sequences, generate a final multiple-sequence alignment, quantify conservation, and design assays with VarVAMP |
-| `02_in_silico_validation.py` | Evaluate selected primer pairs with MFEprimer and, for QPCR assays, evaluate the existing VarVAMP probe against retained PCR products with BLAST+ |
+| Which assays were available? | `inputs/assay_manifest.tsv` |
+| Which assays were selected? | `validation_manifest.json` |
+| How many records were retained? | `database/validation_database.tsv` |
+| Where is the cross-assay comparison? | `coverage/coverage_results.tsv` |
+| Where are expected and observed sizes compared? | `coverage/expected_size_summary.tsv` |
+| Where are primer QC summaries? | `mfeprimer/quality_control/secondary_structure_summary.tsv` |
+| Where are the original run messages? | `validation.log`, if retained locally |
 
-Workflow 01 supports all three VarVAMP assay modes:
+A repository snapshot can contain a subset of a local run. A missing file in Git does not, by itself, establish that the corresponding stage failed. Check the run manifest and log.
 
-- **SINGLE** — individual PCR amplicons
-- **QPCR** — primer pairs with an internal qPCR probe
-- **TILED** — overlapping amplicons for tiled sequencing
-
-The two workflows are connected by `assay_design_manifest.json`, allowing a completed design run to be selected explicitly during downstream validation.
-
----
-
-## Scientific workflow
-
-```text
-Design FASTA
-    │
-    ▼
-┌────────────────────────────────────┐
-│ Workflow 01 — Assay design         │
-└────────────────────────────────────┘
-    │
-    ├─ FASTA validation
-    ├─ Sequence orientation
-    ├─ Circular-sequence normalization (optional)
-    ├─ Redundancy handling
-    ├─ MAFFT multiple-sequence alignment
-    ├─ Alignment QC and optional trimAl trimming
-    ├─ Conservation analysis
-    └─ VarVAMP assay design
-           │
-           ▼
-   assay_design_manifest.json
-           │
-           │  reproducible handoff
-           ▼
-Validation FASTA
-    │
-    ▼
-┌────────────────────────────────────┐
-│ Workflow 02 — In silico validation │
-└────────────────────────────────────┘
-    │
-    ├─ Validation-database preparation
-    ├─ MFEprimer primer-pair QC
-    ├─ Predicted-product classification
-    ├─ PCR target-coverage analysis
-    └─ QPCR only
-         ├─ IUPAC probe expansion
-         ├─ blastn-short against retained PCR products
-         ├─ mismatch and alignment analysis
-         └─ combined PCR + probe coverage
-```
-
-The workflow deliberately keeps major scientific choices explicit instead of hiding them behind fixed defaults.
-
----
-
-## Design and validation datasets
-
-The workflow distinguishes two sequence collections with different scientific roles:
-
-```text
-data/
-├── design/
-│   └── <design_dataset>.fasta
-└── validation/
-    └── <validation_dataset>.fasta
-```
-
-### Design dataset
-
-`data/design/` contains the sequences used to construct the assay. Workflow 01 uses this dataset for preprocessing, alignment, conservation analysis, and VarVAMP design.
-
-### Validation dataset
-
-`data/validation/` contains the sequences used to evaluate the resulting assay. Workflow 02 uses this dataset for predicted PCR-product analysis, target coverage, and optional qPCR probe evaluation.
-
-For a generalizability assessment, the validation dataset should ideally be **independent of**, and often larger or more diverse than, the design dataset.
-
-The reported coverage metrics always refer to the supplied validation dataset after any user-selected length filtering. They should not be interpreted as organism-level analytical specificity unless the validation database was deliberately constructed to answer that question.
-
----
-
-## Key features
-
-- Nucleotide FASTA validation with IUPAC ambiguity support
-- Optional orientation normalization with MAFFT
-- Optional cyclic start-position normalization of complete circular sequences with MARS
-- Redundancy handling with:
-  - no filtering
-  - SeqKit exact deduplication
-  - CD-HIT-EST clustering
-- Multiple MAFFT alignment strategies, from scalable progressive methods to high-accuracy iterative methods
-- Alignment QC and optional trimAl trimming
-- Per-position conservation analysis
-- VarVAMP `SINGLE`, `QPCR`, and `TILED` assay design
-- Run-specific result directories that avoid silent overwriting
-- Machine-readable design and validation manifests
-- MFEprimer 3.x primer-pair QC and predicted-product extraction
-- Product classification into `TARGET`, `SELF_PRIMING`, `CROSS_SCHEME`, and `OTHER`
-- PCR target coverage calculated from unique biological sequence identifiers (`HitID`)
-- QPCR probe evaluation only after primer-pair filtering
-- Expansion of existing IUPAC-degenerate probes into concrete A/C/G/T variants
-- `blastn-short` probe analysis with exact, mismatch, partial, and no-hit categories
-- Human-readable probe alignment reports and mismatch-position tables
-- Docker-based reproducible execution
-- Portable project-relative provenance paths for files stored inside the repository
-
----
-
-## Repository structure
+## Project layout
 
 ```text
 PCR-assay-design-workflow/
-├── 01_varvamp_assay_design.py
-├── 02_in_silico_validation.py
-├── Dockerfile
-├── compose.yaml
-├── .dockerignore
-├── environment.yml
-├── README.md
-├── LICENSE
-├── CITATION.cff
-├── CONTRIBUTING.md
-├── CHANGELOG.md
-├── .gitignore
-│
+├── pcr_workflow/
+│   ├── design/
+│   │   ├── __main__.py
+│   │   └── workflow.py
+│   └── validation/
+│       ├── __main__.py
+│       ├── workflow.py
+│       └── reporting.py
 ├── data/
-│   ├── README.md
 │   ├── design/
 │   └── validation/
-│
+├── results/
 ├── work/
-└── results/
+├── environment.yml
+├── Dockerfile
+└── compose.yaml
 ```
+
+This abbreviated tree shows the Python packages and the main storage locations. The two entry points are `pcr_workflow.design` and `pcr_workflow.validation`. Each package delegates to its own `workflow.main()`.
 
 The storage areas have distinct purposes:
 
@@ -176,304 +90,74 @@ results/<project>/validation/<run_id>/
 
 ---
 
-## Installation
+## Environment and compatibility
 
-### Docker — recommended
+The repository contains two Python packages. The [design entry point](pcr_workflow/design/__main__.py) and [validation entry point](pcr_workflow/validation/__main__.py) delegate to the corresponding workflow modules. Older documentation may refer to these stages as Workflow 01 and Workflow 02.
 
-**Docker installation is self-contained.** Install Docker with the Compose plugin
-(Docker Desktop includes it). No local Conda, Python, MAFFT, CD-HIT-EST, SeqKit,
-trimAl, BLAST+, VarVAMP, MARS, MFEprimer, or Python libraries are required.
-Conda itself is included in the image, and the environment
-`pcr-assay-design-workflow` is created during the build.
+| Component | What the repository specifies |
+|---|---|
+| Python | [environment.yml](environment.yml) pins Python 3.11.11. |
+| Scientific and reporting libraries | The environment file lists Conda and pip dependencies. The run metadata records versions available at execution time. |
+| External software | MARS and MFEprimer are mentioned in the project documentation but are absent from the Conda dependency list. |
+| Containers | The [Dockerfile](Dockerfile) and [Compose configuration](compose.yaml) use the current `pcr_workflow` package entry points. Static Docker and Compose configuration checks pass; a complete image build and workflow run still need to be exercised. |
 
-From the repository root:
+The environment file describes intended dependencies. It is insufficient on its own to reconstruct the exact environment of a historical run.
+
+### Containers
+
+Docker Compose runs the modular entry points from the repository root:
 
 ```bash
-docker compose build
 docker compose run --rm design
 docker compose run --rm validation
 ```
 
-Both interactive services use the same image and explicitly launch the script
-through `conda run --no-capture-output -n pcr-assay-design-workflow`. No host-side
-`conda activate` is needed. Run them from an interactive terminal.
+The `data/` mount is read-only. Intermediate files and results persist in the host `work/` and `results/` directories. Place input FASTA files and design manifests below `data/` or `results/` respectively; arbitrary host paths outside these mounts are not visible inside the container. Custom `--workdir` and `--results` paths must point inside `/app/work` and `/app/results` to remain writable and persistent. The image targets `linux/amd64`; its configured non-root UID/GID must not already be allocated in the base image and must be able to write to the host output directories. Compose uses `HOST_UID` and `HOST_GID` when set, otherwise both default to `1000`.
 
-The repository is bind-mounted at `/app`, including local `data/`, `work/`, and
-`results/`: inputs and outputs remain accessible on the host after the container
-exits. Script edits are immediately visible; rebuild after changing `Dockerfile`
-or `environment.yml`. Files created by the default container user may be owned
-by root on Linux. Store inputs within the repository or add an explicit volume
-for external datasets; host absolute paths are not automatically available.
+### MFEprimer compatibility
 
-The image includes the following runtime dependencies:
+The validation module currently depends on the structure of the **MFEprimer 3.x text report**. Recognition of newer index formats does not imply full MFEprimer 4.x report compatibility.
 
-| Dependency | Version / installation |
+## Inputs and identifiers
+
+| Item | Meaning |
 |---|---|
-| Linux and Conda | Miniconda image `26.7.1`, pinned to its amd64 manifest digest in `Dockerfile` |
-| Python | Conda, 3.11.11 |
-| MAFFT; CD-HIT (`cd-hit-est`) | Conda, 7.505; 4.8.1 |
-| SeqKit; trimAl | Conda, 2.9.0; 1.5.0 |
-| BLAST+ (`blastn`, `makeblastdb`) | Conda, 2.16.0 |
-| Biopython; pandas; NumPy | Conda, 1.85; 2.2.3; 1.26.4 |
-| matplotlib (`matplotlib-base`); Pillow; PyMuPDF (`fitz`) | Conda, 3.9.4; 11.1.0; 1.25.3 |
-| pip; setuptools (`pkg_resources` for seqfold) | Conda, 25.0.1; 75.8.0 |
-| VarVAMP; primer3-py; seqfold | pip, 1.3.2; 2.0.3; 0.7.18 |
-| MARS | Compiled from commit `cbf8f594e96db8f757f1d84edf773406b4c72701`, including bundled SeqAn, SDSL/divsufsort and Edlib sources |
-| MFEprimer | Official Linux amd64 binary, 3.1.0 |
-| C++/OpenMP runtime and CA certificates | apt: `libstdc++6`, `libgomp1`, `ca-certificates` |
+| Design collection | Source records associated with the parent design. |
+| Validation collection | Records considered for the evaluation. Their relationship to the design collection matters when interpreting the results. |
+| Retained collection | Records remaining after the recorded exclusions. This collection defines the global denominator. |
+| `scheme` | Assay identifier within a design. The same name can occur in unrelated designs. |
+| `HitID` | First whitespace-delimited token of the FASTA header. It must be unique within the validation collection. |
+| `run_id` | Identifier of one execution within a project and stage. |
 
-MARS and MFEprimer downloads are SHA-256 checked. MARS compilation uses
-`build-essential`, `cmake`, `git`, `curl`, `unzip`, and `ca-certificates` in a
-separate build stage; these build dependencies are not copied into the runtime.
-The build checks executable availability, versions, Python imports, pip
-consistency, and both scripts' `--help` without running a biological analysis.
-Workflow 02 directly imports only the Python standard library; `makeblastdb`
-is included with BLAST+ although the current script uses `blastn -subject`.
+Two FASTA records can have distinct identifiers and identical sequences. Unique HitIDs therefore count records and do not establish biological independence. Preserve identifiers as text when importing TSV files into a spreadsheet.
 
-Direct application versions are pinned. Apt packages, Conda build variants and
-transitive dependencies are **not fully locked**, so a fresh solve is not
-promised to be bit-for-bit identical. Exact installed package inventories are
-saved inside the image in `/opt/workflow-manifests/` (`conda-explicit.txt`,
-`pip-freeze.txt`, `dpkg-packages.txt`). Retain the built image by digest for
-identical reruns. Building requires Internet access; running uses dependencies
-already inside the image.
+## Design records
 
-Rebuild from scratch and perform non-destructive startup checks:
+The design run lives under `results/<project>/design/<run_id>/`.
 
-```bash
-docker compose config --quiet
-docker compose build --no-cache
-docker compose run --rm design --help
-docker compose run --rm validation --help
-```
-
-For a terminal/input check without starting an analysis:
-
-```bash
-docker compose run --rm --entrypoint conda design run --no-capture-output -n pcr-assay-design-workflow python3 -c 'import sys; assert sys.stdin.isatty() and sys.stdout.isatty(); print(input("Terminal check: type OK then Enter: "))'
-```
-
-**Architecture:** Compose explicitly selects `linux/amd64` because MFEprimer
-3.1.0 is provided as an x86_64 binary. ARM hosts require Docker's amd64 emulation;
-this is not a native ARM image, and emulation may be slower. For a direct build,
-use `docker build --platform linux/amd64 -t pcr-assay-design-workflow:latest .`.
-
-### Conda — native execution
-
-Create the environment:
-
-```bash
-conda env create -f environment.yml
-conda activate pcr-assay-design-workflow
-```
-
-The Conda environment installs the main dependencies, including Python 3.11, MAFFT, CD-HIT-EST, SeqKit, trimAl, BLAST+, Biopython, pandas, matplotlib, Pillow, PyMuPDF, and VarVAMP.
-
-For native execution, **MARS** and **MFEprimer** must additionally be installed and available in `PATH`.
-
----
-
-## Quick start
-
-### 1. Add the design dataset
-
-```text
-data/design/my_design_dataset.fasta
-```
-
-Run:
-
-```bash
-python3 01_varvamp_assay_design.py
-```
-
-or with Docker:
-
-```bash
-docker compose run --rm design
-```
-
-The workflow interactively asks for the major preprocessing, alignment, trimming, and VarVAMP design choices.
-
-### 2. Add the validation dataset
-
-```text
-data/validation/my_validation_dataset.fasta
-```
-
-Run:
-
-```bash
-python3 02_in_silico_validation.py
-```
-
-or with Docker:
-
-```bash
-docker compose run --rm validation
-```
-
-Workflow 02 lists completed Workflow 01 design runs, reads the selected assay-design manifest, and then evaluates the chosen assay against the validation dataset.
-
-Use `--verbose` with either script to display complete external commands and detailed paths. Commands are also retained in the run-specific log files.
-
----
-
-# Workflow 01 — Assay design
-
-## 1. Input validation
-
-Workflow 01 accepts nucleotide FASTA data containing standard nucleotides and IUPAC ambiguity codes.
-
-FASTA record identifiers should be unique so that sequences can be tracked consistently through preprocessing and downstream analyses.
-
-## 2. Sequence orientation
-
-Available strategies are:
-
-- keep the original orientation
-- MAFFT `--adjustdirection`
-- MAFFT `--adjustdirectionaccurately`
-
-Orientation normalization is useful when sequences representing the same biological region are not consistently provided in the same strand orientation.
-
-## 3. Sequence topology
-
-Datasets can be treated as:
-
-- **linear**
-- **circular**
-
-For complete circular sequences, MARS can cyclically shift sequence starts before the final multiple-sequence alignment. This changes the linearization start position, not the biological nucleotide content.
-
-## 4. Redundancy handling
-
-Three strategies are available:
-
-- no redundancy reduction
-- exact duplicate removal with SeqKit
-- similarity-based clustering with CD-HIT-EST
-
-For CD-HIT-EST, the workflow exposes identity threshold, clustering mode, and strand comparison as explicit scientific parameters.
-
-## 5. Final multiple-sequence alignment
-
-Workflow 01 provides a range of MAFFT strategies, including:
-
-- Auto
-- FFT-NS-1
-- FFT-NS-2
-- FFT-NS-i
-- NW-NS-2
-- NW-NS-i
-- L-INS-i
-- G-INS-i
-- E-INS-i
-- NW-NS-PartTree-1
-
-The selected strategy is recorded for provenance.
-
-### Computational resources
-
-Workflow 01 supports multithreaded execution for tools that expose a thread option.
-
-In the current version, if `--threads` is omitted, the script detects the logical CPU threads available to the process and keeps two threads free when possible. A fixed value can still be requested explicitly:
-
-```bash
-python3 01_varvamp_assay_design.py --threads 8
-```
-
-The selected thread count is displayed at startup and recorded with the run.
-
-## 6. Alignment QC and optional trimming
-
-The workflow calculates alignment-level quality metrics, including:
-
-- alignment length
-- gap content
-- highly gapped columns
-- fully occupied columns
-- per-sequence occupancy
-- low-occupancy sequence counts
-
-Optional trimAl strategies include:
-
-- `-noallgaps`
-- `-gappyout`
-- `-automated1`
-- manual gap-threshold filtering
-- no trimming
-
-## 7. Conservation analysis
-
-For each alignment position, Workflow 01 calculates:
-
-- A/C/G/T counts
-- gap count
-- ambiguous-character count
-- occupancy
-- major base
-- major-base frequency
-- Shannon entropy
-- strict conservation
-- threshold-based conservation
-
-Default thresholds are:
-
-```text
-minimum occupancy       = 0.95
-minimum major frequency = 0.95
-```
-
-They can be modified with:
-
-```bash
---min-occupancy
---min-major-frequency
-```
-
-## 8. VarVAMP assay design
-
-Workflow 01 supports all VarVAMP modes:
-
-| Mode | Intended design |
+| Record | Purpose |
 |---|---|
-| `SINGLE` | Individual PCR amplicons |
-| `QPCR` | Primer pair plus internal qPCR probe |
-| `TILED` | Overlapping tiled amplicons |
+| `assay_design_manifest.json` | Run identity, inputs, settings and links to design outputs |
+| `workflow_summary.txt` | Human-readable overview, including the downstream alignment |
+| `output_inventory.tsv` | Inventory of generated artifacts, when available |
+| `alignment/` | Alignment files, quality checks and conservation summaries |
+| `varvamp/` | Mode-specific design outputs |
+| `workflow.log` | Execution trace, if retained locally |
 
-The workflow exposes the VarVAMP consensus threshold and ambiguity limits, as well as mode-specific options.
+For reporting, identify the alignment actually used downstream from the run records. An initial alignment, a trimmed alignment and a cleaned design alignment can have different coordinate systems. Identify the exact file whenever citing a position.
 
-If a VarVAMP attempt fails during an interactive run, design parameters can be adjusted and **only the VarVAMP stage is retried**; the preceding preprocessing and alignment stages do not need to be recomputed.
+## Validation records
 
----
+The validation run lives under `results/<project>/validation/<run_id>/`. The design and validation run IDs can differ. The copy in `inputs/assay_design_manifest.json` records the parent design.
 
-# Workflow 02 — In silico validation
+### Shared results
 
-Workflow 02 consumes:
+- `database/validation_database.tsv` describes the source and retained collection. Local runs store a retained copy under `database/retained/` or `database/filtered/`. Temporary indexes belong to `work/`.
+- `mfeprimer/mfeprimer_runs.tsv` records assay runs. Per-assay tables under `mfeprimer/<scheme>/` distinguish all, TARGET-only and retained products. A positive-ID list contains identifiers, not a product count.
+- `coverage/<scheme>/coverage_summary.txt` provides assay-level details. The size comparison has a separate table, `coverage/<scheme>/expected_size_products.tsv`.
+- `mfeprimer/quality_control/` contains the summary and detail tables for primer secondary structures. These tables do not describe probe quality.
 
-1. a completed Workflow 01 `assay_design_manifest.json`
-2. a validation FASTA dataset
-
-Its purpose is to measure sequence-level assay coverage in the supplied validation collection while retaining the exact design-to-validation provenance relationship.
-
-## 1. Validation-database preparation
-
-The workflow summarizes the selected validation FASTA and optionally allows sequence-length filtering.
-
-The retained dataset is then reformatted for MFEprimer using SeqKit without changing sequence content or FASTA identifiers.
-
-MFEprimer indexes and other reconstructible database files remain in the run-specific `work/` directory.
-
-## 2. Primer-pair QC with MFEprimer
-
-For each selected assay, Workflow 02 runs the LEFT and RIGHT primers through MFEprimer.
-
-The current parser expects the **legacy MFEprimer 3.x text report**, including the `Hairpin List` and `Dimer List` sections.
-
-The qPCR probe is **not** included in this MFEprimer primer hairpin/dimer analysis.
-
-## 3. Predicted-product classification
+### How to read the counts
 
 MFEprimer-predicted products are classified as:
 
@@ -484,211 +168,77 @@ MFEprimer-predicted products are classified as:
 | `CROSS_SCHEME` | Recognized primers belonging to different schemes |
 | `OTHER` | Product that cannot be safely assigned to the selected assay |
 
-The user can choose whether downstream coverage uses:
+`TARGET` describes primer roles. It does not confirm the genomic locus or expected product length. Zero cross-scheme products in separate reports cannot establish multiplex compatibility.
 
-```text
-TARGET only
-```
+A **product** is one reported prediction. A **HitID** is the first token of a FASTA header. Multiple predictions can share one HitID. A count of unique IDs across classes cannot be obtained by adding the class counts when the same identifier occurs in more than one class.
 
-or:
+**PCR coverage (%)** = 100 × distinct retained PCR-positive HitIDs for the assay / total retained validation records.
 
-```text
-TARGET + SELF_PRIMING
-```
+The selected class filter can include TARGET alone or TARGET plus SELF_PRIMING. CROSS_SCHEME and OTHER are excluded. State the filter and denominator alongside any reported percentage. The retained collection may differ from the original input. A length criterion alone does not establish genome completeness.
 
-`CROSS_SCHEME` and `OTHER` products are never treated as valid products for the selected assay.
+### Column guide
 
-## 4. PCR target coverage
+The following names are taken from the header of `coverage/coverage_results.tsv`. Each row represents one selected assay in one validation run.
 
-PCR coverage is calculated from **unique retained HitIDs**, not raw amplicon counts:
+| Column | Interpretation |
+|---|---|
+| `mode`, `scheme` | Assay mode and identifier within the parent design. |
+| `potential_amplicons` | Reported product count before downstream exclusions. |
+| `target_products` | Products classified as TARGET before downstream exclusions. |
+| `self_priming_products` | Products classified as SELF_PRIMING. |
+| `valid_target_amplicons` | Legacy name for the retained product count. Depending on the class filter, this can include SELF_PRIMING. |
+| `unique_positive_hitids` | Distinct records with at least one retained product. |
+| `primer_pair_coverage_percent` | Percentage of retained validation records with at least one retained product. |
+| `qpcr_exact_global_percent` | Joint PCR and exact probe-match percentage across the retained validation collection, when assessed. |
 
-```text
-PCR coverage
-=
-unique retained PCR-positive HitIDs
-/
-number of sequences in the final retained validation database
-```
+**Illustrative example.** Suppose a report contains 66 retained products distributed across 65 distinct HitIDs in a collection of 150 records. One record contributes a second product. The percentage is `100 × 65 / 150 = 43.33%`. Using 66 as the numerator would count that record twice.
 
-This prevents a biological sequence from being counted multiple times when MFEprimer predicts more than one retained product for the same HitID.
+The expected-size summary describes product lengths. Identical minimum and maximum values represent a single observed length. A match to the expected size alone cannot establish genomic location.
 
-## 5. QPCR probe validation
+### SINGLE
 
-For QPCR designs, the existing VarVAMP probe can be evaluated after primer-pair filtering.
+The cross-assay table reports each selected pair separately. When several assays are shown, the same HitID may occur in multiple rows. Summing rows does not give the number of distinct records in the collection.
 
-Probe analysis is therefore conditional on PCR positivity:
+### QPCR
 
-```text
-validation database
-      │
-      ▼
-MFEprimer primer-pair analysis
-      │
-      ▼
-retained PCR products
-      │
-      ▼
-probe BLAST
-```
+Probe evaluation is optional. Check whether it ran before interpreting probe columns. A skipped assessment or an undefined conditional percentage should be distinguished from a measured zero.
 
-### IUPAC-degenerate probes
+| File under `probe_blast/<scheme>/` | Unit of observation |
+|---|---|
+| `probe_blast_summary.txt` | Assay summary and denominators |
+| `probe_blast_amplicon_summary.tsv` | Retained product |
+| `probe_blast_hitid_summary.tsv` | Distinct HitID |
+| `probe_blast_alignments_by_amplicon.txt` | Alignment displayed per product |
+| `probe_blast_alignments_by_hitid.txt` | Alignment displayed per HitID |
+| `probe_variant_statistics.tsv` | Probe variant |
+| `probe_variant_hitid_matrix.tsv` | Variant and HitID |
 
-If the original VarVAMP probe contains ambiguous IUPAC positions, Workflow 02 expands that **existing probe** into all compatible concrete A/C/G/T sequences.
+Joint PCR/probe percentages in the final comparison use the entire retained validation collection. A conditional percentage among PCR-positive records has a different denominator. Variant rows can overlap. Probe alignment coordinates refer to the extracted product.
 
-The workflow does not redesign the probe and does not introduce new ambiguity.
+### TILED
 
-### Probe BLAST categories
+Individual reports, when generated, describe each record in its own coordinate system. Read the following files together.
 
-Concrete probe variants are searched against retained PCR products with `blastn-short`.
+| Directory | Files | Meaning |
+|---|---|---|
+| `tiled_individual_reporting/` | `recovery_profiles.tsv`, `genome_summary.tsv` | Grouped assay patterns and per-record summaries |
+| `tiled_individual_alignment/` | `individual_alignments.tsv`, `individual_mapping.bed` | Individual mapping records and intervals |
+| `tiled_individual_visualization/` | `individual_genome_mapping.pdf`, `individual_genome_index.tsv` | Figures and their index |
 
-Results are classified as:
+In a recovery profile, **V** indicates at least one retained TARGET product for the selected assay and **X** indicates none. Read the positions in the reported assay order. Multiple products from one assay still occupy one position. A full profile covers all selected assays. It does not establish that every nucleotide is covered, that the intended locus was confirmed or that a multiplex pool was validated.
 
-```text
-0_MISMATCH
-1_MISMATCH
-2_MISMATCHES
-GE3_MISMATCHES
-PARTIAL_ONLY
-NO_HIT
-```
+Check the postprocessing status in the validation manifest and the individual summaries before interpreting absent outputs. Git snapshots may exclude BED files, logs or individual images.
 
-A **full-length ungapped site** requires the complete probe query to align without gaps. It may still contain mismatches and should therefore not be interpreted as proof of efficient probe hybridization.
+## Troubleshooting
 
-### Probe outputs
-
-For each QPCR assay, Workflow 02 reports both amplicon-level and unique-HitID-level results and writes, among other files:
-
-```text
-probe_blast_raw.tsv
-probe_blast_amplicon_summary.tsv
-probe_blast_hitid_summary.tsv
-probe_blast_alignments_by_amplicon.txt
-probe_blast_alignments_by_hitid.txt
-probe_blast_mismatch_positions.tsv
-probe_variant_statistics.tsv
-probe_variant_hitid_matrix.tsv
-probe_blast_summary.txt
-```
-
-The human-readable alignment reports make it possible to inspect the probe/target alignments and mismatch positions directly.
-
-## 6. Combined PCR + probe coverage
-
-For a final validation database containing `N` retained sequences:
-
-```text
-PCR
-= unique PCR-positive HitIDs / N
-
-PCR + probe exact
-= PCR-positive HitIDs with a best concrete probe match of 0 mismatches / N
-
-PCR + probe <=1 mismatch
-= PCR-positive HitIDs with a best concrete probe match of <=1 mismatch / N
-
-PCR + probe <=2 mismatches
-= PCR-positive HitIDs with a best concrete probe match of <=2 mismatches / N
-
-PCR + full probe site
-= PCR-positive HitIDs with a full-length ungapped probe alignment / N
-```
-
-When several concrete IUPAC-derived probe variants match the same biological sequence, the target is counted only once using its best probe result.
-
----
-
-## Main outputs
-
-### Workflow 01
-
-The principal scientific results are stored under:
-
-```text
-results/<project>/design/<run_id>/
-```
-
-They include:
-
-- final multiple-sequence alignment
-- alignment QC outputs
-- conservation tables and visualizations
-- selected VarVAMP output tree
-- `assay_design_manifest.json`
-- `workflow_summary.txt`
-- `workflow.log`
-
-### Workflow 02
-
-The principal validation results are stored under:
-
-```text
-results/<project>/validation/<run_id>/
-```
-
-The main cross-assay summary is:
-
-```text
-summary/coverage_results.tsv
-```
-
-Additional result groups contain:
-
-- MFEprimer reports and retained amplicons
-- positive HitID lists
-- non-target product tables
-- primer secondary-structure summaries
-- qPCR probe BLAST results and alignments
-- mismatch-position tables
-- per-probe-variant statistics
-- `validation_manifest.json`
-- `validation.log`
-
-<details>
-<summary><strong>Example validation result structure</strong></summary>
-
-```text
-results/<project>/validation/<run_id>/
-├── inputs/
-│   ├── assay_design_manifest.json
-│   ├── assay_manifest.tsv
-│   └── validation_database.tsv
-│
-├── mfeprimer/
-│   └── <scheme>/
-│       ├── <raw MFEprimer report>
-│       ├── amplicons_all.tsv
-│       ├── amplicons_valid.tsv
-│       ├── amplicons_valid.fasta
-│       ├── positive_hitids.txt
-│       ├── non_target_products.tsv
-│       └── coverage_summary.txt
-│
-├── probe_blast/
-│   └── <scheme>/
-│       ├── probe_blast_queries.fasta
-│       ├── probe_blast_raw.tsv
-│       ├── probe_blast_amplicon_summary.tsv
-│       ├── probe_blast_hitid_summary.tsv
-│       ├── probe_blast_alignments_by_amplicon.txt
-│       ├── probe_blast_alignments_by_hitid.txt
-│       ├── probe_blast_mismatch_positions.tsv
-│       ├── probe_blast_summary.txt
-│       ├── probe_variant_statistics.tsv
-│       └── probe_variant_hitid_matrix.tsv
-│
-├── summary/
-│   ├── mfeprimer_runs.tsv
-│   ├── coverage_results.tsv
-│   ├── secondary_structure_summary.tsv
-│   └── secondary_structure_details.tsv
-│
-├── validation_manifest.json
-└── validation.log
-```
-
-</details>
-
----
+| Observation | What to check in the report |
+|---|---|
+| The summary is absent from `summary/`. | The current cross-assay table is under `coverage/`. |
+| The number of products exceeds the number of positive records. | Check the unit of each column and whether a HitID occurs more than once. |
+| A probe field is blank or marked N/A. | Check the mode, the `probe_validation` entry and whether any products were retained. Preserve missing values during export. |
+| A TILED profile contains only V values but the interval report contains gaps. | The profile counts represented assays. The interval report describes positions on one record. |
+| A file listed in a manifest is missing from GitHub. | Compare the local run inventory with [.gitignore](.gitignore). A published snapshot may omit logs, FASTA copies, BED files and individual graphics. |
+| Two runs share the same assay names but have different results. | Compare parent design identifiers, collection checksums, selected assays, denominators and filter settings before comparing percentages. |
 
 ## Reproducibility and provenance
 
@@ -721,7 +271,7 @@ The manifests are designed to preserve information such as:
 - software versions
 - parent design run and validation run identifiers
 
-Paths for files located inside the project are stored relative to the repository root whenever possible, improving portability between native execution, Docker, and relocated project directories.
+Paths for files located inside the project are stored relative to the repository root whenever possible, which helps when relocating project directories.
 
 For publication-quality analyses, retain the original accession list and document the source database, retrieval date, inclusion/exclusion criteria, lineage/genotype composition, sequence completeness criteria, and all user-selected scientific parameters.
 
@@ -747,21 +297,15 @@ Experimental validation remains required.
 
 Coverage estimates are conditional on the sequences included in the validation dataset. Database bias, incomplete lineage representation, duplicated sequences, partial genomes, and temporal sampling can all affect the resulting percentages.
 
-### Circular genomes
+### Coordinate systems and record independence
 
-For circular molecules, arbitrary FASTA start positions can distort a conventional linear alignment. MARS can reduce this problem by normalizing cyclic start positions before MAFFT.
+Sequence coordinates depend on the underlying record, orientation and starting position. Positions from different alignments or circular records may be incomparable. Retain the coordinate source with any figure or table.
 
-### Redundancy reduction
-
-Clustering or exact deduplication can be useful during assay design, but validation should normally be performed against the original or another biologically representative dataset rather than only against cluster representatives.
+Repeated records and overlap between the design and validation collections can influence aggregate percentages. Describe these dependencies when publishing results.
 
 ### Probe mismatch counts
 
 A mismatch count is descriptive. Its experimental effect depends on position, neighboring sequence context, probe chemistry, melting temperature, and reaction conditions.
-
-### MFEprimer compatibility
-
-Workflow 02 currently depends on the structure of the **MFEprimer 3.x text report**. Recognition of newer index formats does not imply full MFEprimer 4.x report compatibility.
 
 ---
 
@@ -798,36 +342,16 @@ Users should cite the original publications for the tools used in a reported ana
 
 ## Citation
 
-Repository citation metadata are provided in:
+The software author listed in [CITATION.cff](CITATION.cff) is **Aymane Faham**.
 
-```text
-CITATION.cff
-```
+At the reviewed commit, the citation file lists version `1.2.0` and the [changelog](CHANGELOG.md) includes `1.3.0`. For work based on a development snapshot, record its exact commit alongside the project title, author and repository URL. Confirm the release metadata before citing a numbered release.
 
-When publishing analyses generated with this workflow, please also cite the relevant third-party software used in the analysis.
-
----
+Also cite the original publications for the third-party tools used in the reported run.
 
 ## Contributing
 
-Contributions, bug reports, reproducibility improvements, and scientifically motivated feature requests are welcome.
-
-See:
-
-```text
-CONTRIBUTING.md
-```
-
----
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the contribution policy. Its legacy script names refer to the two packages shown above. In a report about an output discrepancy, include the revision, mode, affected table, expected meaning and a minimal anonymized example. Remove sensitive identifiers and local paths before posting logs.
 
 ## License
 
-The workflow source code is distributed under the **GNU General Public License v3.0 or later**.
-
-See:
-
-```text
-LICENSE
-```
-
-Input datasets and generated scientific results may be subject to separate terms imposed by source databases, institutions, collaborators, or data-use agreements.
+The workflow source code is distributed under the [GNU General Public License v3.0 or later](LICENSE), as specified in the project metadata. Input datasets and third-party software may have separate terms.
