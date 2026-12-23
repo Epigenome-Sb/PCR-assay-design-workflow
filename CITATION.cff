@@ -1,6 +1,8 @@
 cff-version: 1.2.0
 
-message: "If you use this workflow, please cite it using the metadata below."
+message: >-
+  Please cite this software and the third-party tools used in your analysis.
+  Include the release version or the exact Git commit.
 
 title: "PCR Assay Design and In Silico Validation Workflow"
 
@@ -10,45 +12,32 @@ authors:
   - family-names: "Faham"
     given-names: "Aymane"
 
-version: 1.2.0
-
-date-released: 2026-09-02
-
 license: GPL-3.0-or-later
 
 repository-code: "https://github.com/Epigenome-Sb/PCR-assay-design-workflow"
 
-url: "https://github.com/Epigenome-Sb/PCR-assay-design-workflow"
-
 abstract: >-
-  An interactive and reproducible command-line workflow for nucleotide
-  sequence preprocessing, multiple sequence alignment, conservation analysis,
-  PCR assay design with VarVAMP, and in silico validation. The workflow
-  supports VarVAMP SINGLE, QPCR, and TILED modes and integrates MAFFT, MARS,
-  SeqKit, CD-HIT-EST, trimAl, VarVAMP, MFEprimer, and BLAST+. It provides
-  explicit scientific parameter checkpoints, run-specific provenance,
-  primer-pair target-coverage analysis, and detailed evaluation of qPCR
-  probes, including expansion and comparison of existing IUPAC-degenerate
-  probe variants.
+  This command-line workflow links PCR assay designs to their in silico
+  evaluations. It supports the SINGLE, QPCR and TILED modes of VarVAMP.
+  Reports distinguish predicted products from distinct sequence records
+  and document the denominator used for coverage estimates. QPCR reports
+  summarize optional probe evaluations. TILED reports describe assay
+  recovery and mapped intervals for individual records. Run manifests
+  link each evaluation to its parent design and record input datasets,
+  software versions and analysis settings.
 
 keywords:
+  - bioinformatics
   - PCR
   - qPCR
-  - primer design
-  - probe design
+  - assay design
   - in silico validation
+  - tiled amplicons
+  - multiple sequence alignment
+  - sequence conservation
+  - primer coverage
+  - probe evaluation
   - VarVAMP
   - MFEprimer
-  - BLAST
-  - MAFFT
-  - MARS
-  - SeqKit
-  - CD-HIT-EST
-  - trimAl
-  - multiple sequence alignment
-  - sequence dereplication
-  - conservation analysis
-  - IUPAC ambiguity
-  - nucleotide sequences
-  - bioinformatics
-  - reproducible workflow
+  - reproducibility
+  - data provenance

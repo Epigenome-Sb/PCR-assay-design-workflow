@@ -16,39 +16,22 @@ venv/
 env/
 
 # ============================================================
+# Biological input data
+# ============================================================
+
+/data/
+
+# ============================================================
 # Workflow intermediate files
 # ============================================================
 
-work/
+/work/
 
 # ============================================================
 # Generated results
 # ============================================================
 
-results/*
-!results/README.md
-!results/.gitkeep
-
-# ============================================================
-# Biological input data
-# ============================================================
-
-data/design/*
-data/validation/*
-
-# Keep directory structure
-!data/design/.gitkeep
-!data/validation/.gitkeep
-
-# Common biological sequence files elsewhere under data/
-data/**/*.fa
-data/**/*.fasta
-data/**/*.fna
-data/**/*.fas
-data/**/*.fastq
-data/**/*.fq
-data/**/*.fastq.gz
-data/**/*.fq.gz
+/results/
 
 # ============================================================
 # Logs and temporary files
@@ -66,3 +49,9 @@ data/**/*.fq.gz
 .idea/
 .DS_Store
 Thumbs.db
+
+# ============================================================
+# Archived original workflow scripts
+# ============================================================
+
+/doc/

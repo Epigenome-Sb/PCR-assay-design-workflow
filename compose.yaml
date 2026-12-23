@@ -1,36 +1,72 @@
+# ============================================================
+# PCR Assay Design and In Silico Validation Workflow
+# Docker Compose
+# ============================================================
+
+name: pcr-assay-design-workflow
+
 x-workflow: &workflow
+
   image: pcr-assay-design-workflow:latest
+
   platform: linux/amd64
+
+  build:
+    context: .
+    dockerfile: Dockerfile
+    args:
+      WORKFLOW_UID: "${HOST_UID:-1000}"
+      WORKFLOW_GID: "${HOST_GID:-1000}"
+
   working_dir: /app
-  stdin_open: true
-  tty: true
+
+  init: true
+  security_opt:
+    - no-new-privileges:true
+
+  cap_drop:
+    - ALL
+
   volumes:
-    - .:/app
+    - type: bind
+      source: ./data
+      target: /app/data
+      read_only: true
+      bind:
+        create_host_path: false
+    - type: bind
+      source: ./work
+      target: /app/work
+      bind:
+        create_host_path: false
+    - type: bind
+      source: ./results
+      target: /app/results
+      bind:
+        create_host_path: false
 
 services:
+
+  # ----------------------------------------------------------
+  # PCR assay design
+  # ----------------------------------------------------------
+
   design:
     <<: *workflow
-    build:
-      context: .
-      dockerfile: Dockerfile
-    entrypoint:
-      - conda
-      - run
-      - --no-capture-output
-      - -n
-      - pcr-assay-design-workflow
-      - python3
-      - 01_varvamp_assay_design.py
-    command: []
+
+    command:
+      - python
+      - -m
+      - pcr_workflow.design
+
+  # ----------------------------------------------------------
+  # In silico validation
+  # ----------------------------------------------------------
 
   validation:
     <<: *workflow
-    entrypoint:
-      - conda
-      - run
-      - --no-capture-output
-      - -n
-      - pcr-assay-design-workflow
-      - python3
-      - 02_in_silico_validation.py
-    command: []
+
+    command:
+      - python
+      - -m
+      - pcr_workflow.validation
